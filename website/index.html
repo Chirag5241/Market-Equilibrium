@@ -301,6 +301,7 @@ footer { padding-block: 28px 48px; font-size: 12.5px; color: var(--muted); }
       <a href="#lab">LLM lab</a>
       <a href="#findings">Findings</a>
       <a href="#next">Next</a>
+      <a href="betting/">Bonds as bets →</a>
     </div>
   </div>
 </nav>
@@ -893,6 +894,7 @@ footer { padding-block: 28px 48px; font-size: 12.5px; color: var(--muted); }
       <div class="goal"><span class="n">Experiment 1</span><h3>Private-information bargaining and LLM inference</h3><p>Private types θ<sub>i</sub> = (d*<sub>i</sub>, τ<sub>i</sub>, λ<sub>i</sub>), public holdings. Compare the four methods on accepted trades, welfare recovery, meetings and proposals, inference error and the distribution of gains.</p><p class="here">On this page: all four methods in the <a href="#simulator">simulator</a> (LLMs stylised), the <a href="#lab">LLM lab</a> for real negotiations, and the theory in <a href="#theory">section 06</a>. Decide first whether holdings stay public (Proposition 2).</p></div>
       <div class="goal"><span class="n">Experiment 2</span><h3>Public price signals under private information</h3><p>No public signal vs. recent execution prices or indicative quotes. Measure price adjustment and convergence. Public signals are not executable uniform prices.</p><p class="here">On this page: the "public price signal" option for the estimated-utility solver. Note that round-1 prices overshoot (Finding 1), so early signals are noisy.</p></div>
       <div class="goal"><span class="n">Experiment 3</span><h3>Historical OTC transactions, data permitting</h3><p>FINRA TRACE executions for bond-level adjustment after shocks. ETF–ICE index differences alone do not identify bilateral trade-price dynamics. So far only daily term structures were available.</p></div>
+      <div class="goal"><span class="n">Experiment 4</span><h3>The same market as a betting market</h3><p>Swap the bonds for one contract that pays 1 on default and keep the rest: fixed profiles, full information, perfect matching, Nash bargaining. After news arrives, does the market reach the competitive equilibrium?</p><p class="here">On its own page: <a href="betting/">Bonds as bets</a>, with a 90-bettor "Who traded" circle. The earlier long notes are linked from there.</p></div>
     </div>
 
     <h3 style="margin-top:44px;margin-bottom:12px">References</h3>
@@ -2251,7 +2253,7 @@ function drawHero() {
 
 // ---------------- nav ----------------
 function initNav() {
-  const links = [...document.querySelectorAll("#navLinks a")];
+  const links = [...document.querySelectorAll('#navLinks a[href^="#"]')];
   const secs = links.map((a) => document.querySelector(a.getAttribute("href")));
   if (!("IntersectionObserver" in window)) return;
   const io = new IntersectionObserver((ents) => {

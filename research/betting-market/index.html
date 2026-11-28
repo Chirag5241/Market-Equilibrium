@@ -1,0 +1,1937 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"></head><body>
+<title>Bonds as Bets</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&display=swap">
+<script>
+window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]] }, svg: { fontCache: "global" } };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async></script>
+<style>
+/* Layout: one reading column (~72ch) with wide figure rows that break out to 1080px; tabs of a trading desk for the interactive parts. */
+:root {
+  --bg: #f7f8f9; --surface: #ffffff; --fg: #14171d; --fg2: #4a5060; --muted: #7b8191;
+  --rule: #e1e4ea; --axis: #c4c8d2; --accent: #1f5fd1; --accent-soft: #e6eefc;
+  --for: #12805a; --for-soft: #e5f4ee; --against: #c2410c; --against-soft: #fbece4;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #6250d6; --s7: #008300; --s8: #e34948;
+  --bench: #14171d;
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #111317; --surface: #191c22; --fg: #e9ebef; --fg2: #b7bcc8; --muted: #878d9b;
+  --rule: #2a2e37; --axis: #3b404b; --accent: #7aa7f5; --accent-soft: #1c2a44;
+  --for: #4cc492; --for-soft: #15291f; --against: #f08a5d; --against-soft: #2e1d15;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #9085e9; --s7: #0ca30c; --s8: #e66767;
+  --bench: #e9ebef; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #111317; --surface: #191c22; --fg: #e9ebef; --fg2: #b7bcc8; --muted: #878d9b;
+  --rule: #2a2e37; --axis: #3b404b; --accent: #7aa7f5; --accent-soft: #1c2a44;
+  --for: #4cc492; --for-soft: #15291f; --against: #f08a5d; --against-soft: #2e1d15;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #9085e9; --s7: #0ca30c; --s8: #e66767;
+  --bench: #e9ebef; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 400 16px/1.6 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px; }
+.wrap { max-width: 1080px; margin: 0 auto; }
+.col { max-width: 720px; }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; letter-spacing: -0.01em; }
+h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.08; margin: 0 0 12px; font-weight: 700; }
+h2 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 8px; font-weight: 600; }
+h3 { font-size: 1.08rem; margin: 0 0 6px; font-weight: 600; }
+p { margin: 0 0 14px; }
+a { color: var(--accent); }
+code, .mono { font-family: var(--f-mono); font-size: 0.88em; }
+.eyebrow { font: 500 0.75rem/1 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+header.top { padding-block: 48px 28px; border-bottom: 1px solid var(--rule); margin-bottom: 8px; }
+.lede { font-size: 1.12rem; color: var(--fg2); max-width: 720px; }
+.verdict { margin-top: 22px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.verdict > div { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; min-width: 0; }
+.verdict b { display: block; font-family: var(--f-display); font-size: 0.95rem; margin-bottom: 4px; }
+.verdict span { color: var(--fg2); font-size: 0.92rem; }
+nav.toc { display: flex; flex-wrap: wrap; gap: 6px 18px; padding-block: 14px; font-size: 0.9rem; }
+nav.toc a { color: var(--fg2); text-decoration: none; border-bottom: 1px solid var(--rule); }
+nav.toc a:hover { color: var(--accent); border-color: var(--accent); }
+section { padding-block: 40px 8px; border-top: 1px solid var(--rule); }
+section:first-of-type { border-top: 0; }
+.sec-head { display: flex; gap: 14px; align-items: baseline; margin-bottom: 10px; }
+.sec-head .num { font: 500 0.85rem var(--f-mono); color: var(--muted); }
+.fig { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 16px; margin: 18px 0; min-width: 0; }
+.fig-title { font: 600 0.95rem var(--f-display); margin: 0 0 2px; }
+.fig-sub { color: var(--fg2); font-size: 0.88rem; margin: 0 0 10px; }
+.cap { color: var(--muted); font-size: 0.85rem; margin: 8px 0 0; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.grid2 > * { min-width: 0; }
+.chart { width: 100%; position: relative; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.82rem; color: var(--fg2); margin: 4px 0 6px; }
+.legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+.legend i.dash { background: repeating-linear-gradient(90deg, var(--bench) 0 4px, transparent 4px 7px) !important; }
+.tip { position: fixed; pointer-events: none; z-index: 20; background: var(--surface); color: var(--fg);
+  border: 1px solid var(--rule); border-radius: 6px; padding: 8px 10px; font-size: 0.8rem; line-height: 1.4;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.12); min-width: 140px; }
+.tip .row { display: flex; justify-content: space-between; gap: 14px; font-variant-numeric: tabular-nums; }
+.tip .row i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+.tip .hd { color: var(--muted); font-family: var(--f-mono); margin-bottom: 4px; }
+
+.fa { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+.fa > div { min-width: 0; border-radius: 8px; padding: 16px 18px; border: 1px solid var(--rule); background: var(--surface); }
+.fa h3 { display: flex; align-items: center; gap: 8px; }
+.fa .tag { font: 600 0.72rem var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; }
+.fa .for .tag { background: var(--for-soft); color: var(--for); }
+.fa .against .tag { background: var(--against-soft); color: var(--against); }
+.fa ul { margin: 8px 0 0; padding-left: 18px; }
+.fa li { margin-bottom: 9px; font-size: 0.94rem; }
+.fa li b { font-weight: 600; }
+
+.tbl-wrap { overflow-x: auto; margin: 16px 0; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font: 600 0.78rem var(--f-mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.num { font-variant-numeric: tabular-nums; font-family: var(--f-mono); font-size: 0.85rem; white-space: nowrap; }
+.fit { font: 600 0.75rem var(--f-mono); padding: 2px 7px; border-radius: 4px; white-space: nowrap; }
+.fit.hi { background: var(--for-soft); color: var(--for); }
+.fit.mid { background: var(--accent-soft); color: var(--accent); }
+.fit.lo { background: var(--against-soft); color: var(--against); }
+
+.math { overflow-x: auto; padding: 4px 0; }
+.defn { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 18px 20px; margin: 16px 0; }
+.defn dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 18px; margin: 0; }
+.defn dt { font: 600 0.85rem var(--f-mono); color: var(--accent); padding-top: 2px; }
+.defn dd { margin: 0; min-width: 0; font-size: 0.95rem; }
+.note { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; color: var(--fg2); margin: 14px 0; }
+
+.controls { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px 18px; margin: 6px 0 12px; }
+.ctl { min-width: 0; }
+.ctl label { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--fg2); margin-bottom: 2px; }
+.ctl label output { font-family: var(--f-mono); color: var(--fg); }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+select { width: 100%; font: inherit; font-size: 0.88rem; padding: 5px 8px; border-radius: 5px; border: 1px solid var(--rule); background: var(--surface); color: var(--fg); }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+button.chip { font: 500 0.8rem var(--f-body); border: 1px solid var(--rule); background: var(--bg); color: var(--fg); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+button.chip:hover { border-color: var(--accent); color: var(--accent); }
+button.chip[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 8px 0 4px; }
+.stat { border: 1px solid var(--rule); border-radius: 6px; padding: 8px 12px; min-width: 0; }
+.stat .l { font-size: 0.75rem; color: var(--muted); }
+.stat .v { font: 600 1.2rem var(--f-display); }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; margin-bottom: 8px; }
+.seg button { font: 500 0.82rem var(--f-body); border: 0; background: var(--surface); color: var(--fg2); padding: 6px 12px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.pipe { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin: 4px 0 14px; }
+.pipe > div { min-width: 0; border: 1px solid var(--rule); background: var(--surface); border-radius: 6px; padding: 8px 10px; position: relative; }
+.pipe > div b { display: block; font: 600 0.82rem var(--f-display); margin-bottom: 2px; }
+.pipe > div span { display: block; font-size: 0.76rem; color: var(--fg2); line-height: 1.35; }
+.pipe > div.out { background: var(--accent-soft); border-color: var(--accent); }
+@media (max-width: 900px) { .pipe { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pipe > div.out { grid-column: 1 / -1; } }
+.hm-legend { display: flex; align-items: center; gap: 8px; font-size: 0.75rem; color: var(--muted); margin-top: 6px; font-family: var(--f-mono); }
+.hm-legend .bar { flex: 0 1 160px; height: 8px; border-radius: 2px; }
+ol.steps { padding-left: 20px; } ol.steps li { margin-bottom: 10px; }
+.refs li { font-size: 0.9rem; margin-bottom: 6px; color: var(--fg2); }
+
+.tc-play { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: flex-end; margin: 4px 0 10px; }
+.tc-play .tc-slider { flex: 1 1 220px; } .tc-play .tc-sel { flex: 0 1 170px; }
+.tc-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 18px; align-items: start; margin-top: 8px; }
+.tc-grid > * { min-width: 0; }
+.tc-circle svg { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto; overflow: visible; }
+.tc-card { border: 1px solid var(--rule); border-radius: 6px; padding: 10px 12px; margin-top: 12px; }
+.tc-row { display: flex; justify-content: space-between; gap: 12px; font-size: 0.85rem; color: var(--fg2); }
+.tc-row b { font-family: var(--f-mono); font-weight: 500; color: var(--fg); }
+@media (max-width: 860px) { .tc-grid { grid-template-columns: minmax(0, 1fr); } }
+
+@media (max-width: 760px) {
+  .verdict, .fa, .grid2 { grid-template-columns: minmax(0, 1fr); }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .defn dl { grid-template-columns: minmax(0, 1fr); gap: 2px 0; }
+  .defn dd { margin-bottom: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">CS580 · OTC bond market → binary-contract market</div>
+  <h1>Bonds as bets</h1>
+  <p class="lede">Can the shocked corporate-bond market be rebuilt as a betting market, so we can watch, from the ground up, how a price absorbs news? The answer is yes for the payoff and the mechanism, with conditions for the traders. Below: the translation, the case for and against, a Bayesian-game definition with a continuous double auction, utility functions, and simulations of different trader behaviours.</p>
+  <div class="verdict">
+    <div><b>The payoff translates cleanly</b><span>A defaultable zero-coupon bond is cash plus \(L\) units of a binary "survives past \(T_k\)" contract. Six bonds are a strip of nested binary bets on the default time.</span></div>
+    <div><b>The traders do not</b><span>Your market trades because preferences differ. A pure betting market trades only on belief differences, and with a common prior rational agents will not bet at all.</span></div>
+    <div><b>Best use: a second testbed</b><span>Keep the private values, add dispersed private signals and a public order book, and measure how fast the price absorbs a news shock.</span></div>
+  </div>
+  <nav class="toc" aria-label="Sections">
+    <a href="#translate">Translation</a><a href="#forag">For and against</a><a href="#mech">Mechanisms</a>
+    <a href="#game">Bayesian game</a><a href="#utility">Utility</a><a href="#demand">Demand curves</a><a href="#beliefs">How beliefs differ</a><a href="#profiles">Investor profiles</a><a href="#paths">Belief paths</a><a href="#duel">Two bettors</a><a href="#structure">Book or peer-to-peer</a><a href="#watch">Watch the traders</a>
+    <a href="#sim">Simulator</a><a href="#compare">Behaviour models</a><a href="#sweeps">Sweeps</a>
+    <a href="#alts">Other behaviour models</a><a href="#papers">The papers</a><a href="#next">Next experiments</a>
+  </nav>
+</header>
+
+<!-- 1 -->
+<section id="translate">
+  <div class="sec-head"><span class="num">01</span><h2>The bond is already a bundle of bets</h2></div>
+  <div class="col">
+    <p>In the slides, bond \(k\) pays 1 at \(T_k\), or \(1-L\) if the issuer defaults first. Write \(\tau\) for the default time. Then</p>
+    <div class="math">\[ Y_k \;=\; 1 - L\,\mathbf 1\{\tau \le T_k\} \;=\; (1-L) \;+\; L\cdot \underbrace{\mathbf 1\{\tau > T_k\}}_{\text{binary contract } B_k}. \]</div>
+    <p>So holding one unit of bond \(k\) is holding \(1-L\) in riskless cash plus \(L\) units of a contract that pays 1 if the issuer survives past \(T_k\). The six maturities give six nested contracts, \(B_{2y} \ge B_{4y} \ge \dots \ge B_{20y}\). Taking differences gives seven mutually exclusive outcomes, "default in \((T_{j-1}, T_j]\)" plus "no default by 20y". That is exactly the \(K\)-outcome simplex the <em>prophets profit</em> paper works in, and it is how Kalshi and Polymarket list bucketed events.</p>
+    <p>The catch is that the price is not a probability. Backing out the default probability that the March 2025 prices imply, and comparing it with the model's physical default probability \(1-e^{-hT}\), gives a wedge of 3 to 6 times:</p>
+  </div>
+  <div class="fig">
+    <div class="fig-title">Default probability by maturity: physical vs implied by price</div>
+    <div class="fig-sub">From the table on page 5 of the slides: \(h=0.003\), \(L=0.6\). Implied PD \(=(1-P^0_k/D_k)/L\). The shock is Shock B, \(h \to 1.25h\).</div>
+    <div class="legend" id="pd-legend"></div>
+    <div class="chart" id="pd-chart"></div>
+    <p class="cap">The 20-year bond prices a 33% chance of default against a 6% physical chance. A bettor who reads the price as a probability will short default at every maturity. In a betting version, either the contract is quoted under physical odds (no risk premium) or agents must be risk averse enough to reproduce the premium, which is what your \(\lambda_i D_k^2\sigma_k^2\) term already does.</p>
+  </div>
+</section>
+
+<!-- 2 -->
+<section id="forag">
+  <div class="sec-head"><span class="num">02</span><h2>For and against</h2></div>
+  <div class="fa">
+    <div class="for">
+      <h3><span class="tag">For</span> Why the translation works</h3>
+      <ul>
+        <li><b>Same payoff.</b> The decomposition above is exact. Nothing about the bond's cash flow is lost.</li>
+        <li><b>You get a score.</b> A binary market has ground truth. You can score the price path with Brier or log loss against outcomes and get an information-ingestion number that the bond market cannot give you.</li>
+        <li><b>Your next step is already a betting mechanism.</b> Your next-experiments page (19) proposes a public tape of execution prices. Kalshi and Polymarket run central limit order books, which is the continuous double auction defined below.</li>
+        <li><b>Shocks become news events.</b> Shock B (\(h \to 1.25h\)) is a news release about the hazard. Prophet Arena measures exactly how fast prices absorb news as resolution approaches.</li>
+        <li><b>Sizing has theory.</b> The prophets-profit result gives a sizing rule from beliefs and a guarantee tied to proper scoring rules. Your CARA or mean-variance investors are special cases of it (section 05).</li>
+        <li><b>Your metric carries over.</b> Your welfare share \(F(M)\) has a direct twin: the share of the news absorbed by the price, \(A(t)\).</li>
+        <li><b>There is a real precedent.</b> Credit default swaps are bets on default, traded OTC, with a CDS index traded centrally.</li>
+      </ul>
+    </div>
+    <div class="against">
+      <h3><span class="tag">Against</span> Where it breaks</h3>
+      <ul>
+        <li><b>No-trade theorem.</b> With a common prior and no private values, rational agents do not bet against each other (Milgrom–Stokey 1982). Your agents trade because of maturity habitat and risk-aversion differences. A betting market needs belief dispersion, private signals, or hedging and noise traders.</li>
+        <li><b>A common shock leaves nothing to learn.</b> If everyone sees \(h \to 1.25h\), the price just jumps. Ingestion dynamics need the news to arrive privately, at different times, with noise.</li>
+        <li><b>Nothing resolves in time.</b> Defaults over 2 to 20 years never settle inside a study. You need short-dated proxies (a downgrade within 90 days, a spread above a threshold on a date) or simulated resolution.</li>
+        <li><b>Price ≠ probability twice over.</b> The risk premium above, plus the known result that with risk-averse traders the price is a risk-tolerance-weighted average belief, not the mean belief (Manski 2006; Wolfers–Zitzewitz 2006).</li>
+        <li><b>Deep longshots.</b> Physical default odds of 0.6% to 6% sit where betting markets are most biased: longshots are overpriced and capital lockup makes them hard to short (section 15, sweep C).</li>
+        <li><b>It changes your equilibrium concept.</b> Bilateral Nash bargaining gives pairwise stability and path-dependent cash. A public order book gives price-taking and a rational-expectations price. Your path-dependence finding may not survive.</li>
+        <li><b>Unrestricted borrowing.</b> Quasilinear utility with \(m_i \in \mathbb R\) lets a confident bettor stake without limit. Betting needs a budget or collateral.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section id="mech">
+  <div class="sec-head"><span class="num">03</span><h2>Betting-market mechanisms that fit</h2></div>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Mechanism</th><th>Fit</th><th>How it maps onto the bond market</th></tr></thead>
+    <tbody>
+      <tr><td>Binary / Arrow–Debreu contracts per default bucket</td><td><span class="fit hi">Strong</span></td><td>Seven buckets span the six bonds. Each bond is a portfolio of buckets, so bond prices and bucket prices must agree (no-arbitrage).</td></tr>
+      <tr><td>Central limit order book (continuous double auction)</td><td><span class="fit hi">Strong</span></td><td>This is your public-tape experiment. Agents post limit orders or hit resting ones; the tape is the public signal.</td></tr>
+      <tr><td>Monotone nesting constraint</td><td><span class="fit hi">Strong</span></td><td>\(P(\tau \le 2y) \le P(\tau \le 4y) \le \dots\). Enforce it with linked order books or arbitrage bots, as combinatorial markets do.</td></tr>
+      <tr><td>Proper-bet sizing from a forecast</td><td><span class="fit hi">Strong</span></td><td>LLM agents output a probability; the trade is \(\nabla G(p)-\nabla G(q)\). Separates forecasting skill from sizing.</td></tr>
+      <tr><td>Cost-function market maker (LMSR)</td><td><span class="fit mid">Good</span></td><td>A liquidity backstop for a thin OTC-like market. The price is always defined and the maker's worst-case loss is \(b\ln K\). It also turns trading into a market scoring rule.</td></tr>
+      <tr><td>YES/NO collateral and capital lockup</td><td><span class="fit mid">Good</span></td><td>Shorting a longshot ties up \(1-q\) per contract until resolution. This is the margin cost of a long-dated short and creates the horizon bias in sweep C.</td></tr>
+      <tr><td>Resolution oracle</td><td><span class="fit mid">Partial</span></td><td>Needs short-dated proxy events or simulated default draws.</td></tr>
+      <tr><td>Parimutuel pool</td><td><span class="fit lo">Weak</span></td><td>The price exists only at close, so there is no path to study.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- 4 -->
+<section id="game">
+  <div class="sec-head"><span class="num">04</span><h2>The market as a Bayesian game with a continuous double auction</h2></div>
+  <div class="col"><p>Agents trade claims on a common, uncertain payoff. They differ in private information and in private type. The order book is the only public channel.</p></div>
+  <div class="defn">
+    <div class="math">\[ \Gamma \;=\; \big\langle\, I,\; \Omega,\; \pi,\; (\Theta_i)_{i\in I},\; (\mathcal S_i)_{i\in I},\; \mathcal M_{\text{CDA}},\; (u_i)_{i\in I} \,\big\rangle \]</div>
+    <dl>
+      <dt>Players</dt><dd>\(I=\{1,\dots,N\}\) investors, optionally plus a market maker. Noise or hedging traders have exogenous demand.</dd>
+      <dt>State</dt><dd>\(\omega=(h,\tau)\): hazard \(h\in\mathcal H\) drawn from prior \(\pi\), then default time \(\tau\mid h\sim\text{Exp}(h)\). Contract \(k\) pays \(Y_k(\omega)=\mathbf 1\{\tau>T_k\}\), or a bucket indicator \(\mathbf 1\{T_{j-1}<\tau\le T_j\}\).</dd>
+      <dt>Signals</dt><dd>A news event at \(t_s\) changes \(h\). Agent \(i\) reads it at an attention time \(t_i\sim t_s+\text{Exp}(a_i)\) and observes a noisy private signal \(s_i\sim f(\cdot\mid h)\), here \(\operatorname{logit} s_i=\operatorname{logit}P(\omega\in E\mid h)+\varepsilon_i\), \(\varepsilon_i\sim\mathcal N(0,\sigma_s^2)\). Everyone sees the public history \(H_t\): the book and the tape.</dd>
+      <dt>Types</dt><dd>\(\theta_i=(\lambda_i,\ \varepsilon_i,\ a_i,\ r_i,\ d_i^*,\ \tau_i^{\text{hab}},\ m_i^0,\ \mathbf x_i^0)\): risk aversion, tolerance band, attention rate, cost of capital, preferred maturity and its width (your habitat), and endowments. Private. Drawn from a common prior over types.</dd>
+      <dt>Actions</dt><dd>At each arrival (a Poisson clock with rate \(\propto a_i\)) agent \(i\) picks one of: limit order \((\text{side},p,q)\), market order \((\text{side},q)\), cancel, or pass. Positions must stay within collateral: \(m_i \ge \sum_k \text{collateral}_k(x_{ik})\).</dd>
+      <dt>Mechanism</dt><dd>A parameter: peer-to-peer \(\mathcal M_{\text{OTC}}\) (your baseline, section 11) or an order book. For the order book \(\mathcal M_{\text{CDA}}\): price–time priority. An incoming order crosses the best opposite resting orders at their prices; any remainder rests until it expires or is cancelled. Trades go on the public tape.</dd>
+      <dt>Strategies</dt><dd>\(\sigma_i:\Theta_i\times\mathcal S_i^{t}\times H_t\to\Delta(A_i)\). Beliefs \(\mu_i(h\mid\theta_i,s_i^t,H_t)\) by Bayes' rule wherever defined, so prices are informative.</dd>
+      <dt>Payoffs</dt><dd>\(U_i=\mathbb E_{\mu_i}\big[u_i(W_i)\big]\) with terminal wealth \(W_i=m_i^T+\sum_k x_{ik}^T\big(Y_k(\omega)+\alpha v_{ik}\big)-\sum_k r_i\,\ell_{ik}\), where \(\ell_{ik}\) is capital locked times time to resolution. Section 05 gives \(u_i\).</dd>
+      <dt>Solution</dt><dd>Perfect Bayesian equilibrium \((\sigma^*,\mu^*)\). It is intractable for a CDA with private values; closed forms exist only for special cases such as Kyle-type linear models. So we fix parametric behavioural strategies and measure outcomes against the full-information benchmark.</dd>
+    </dl>
+  </div>
+  <div class="col">
+    <h3>What "ingesting information" means here</h3>
+    <p>Let \(\bar p_t=P(\omega\in E\mid\text{all signals released by }t)\) be the pooled-information price and \(q_t\) the market price. Three measures, the first a direct twin of your \(F(M)\):</p>
+    <div class="math">\[ A(t)=\frac{q_t-q_{t_s^-}}{\bar p-q_{t_s^-}},\qquad t_{50}=\min\{t:A(t)\ge 0.5\},\qquad \text{Loss}=\frac1{T-t_s}\int_{t_s}^{T}\lvert q_t-\bar p_t\rvert\,dt . \]</div>
+    <p class="note"><b>"Common prior"</b> is a statement about beliefs, not about any Gaussian: every agent starts from the same probability distribution over the hazard \(h\) before seeing private news. Preferences and constraints (\(\lambda_i\), \(\varepsilon_i\), \(a_i\), \(r_i\), habitat) can differ freely under it. The simulator's random starting bias per agent is a departure from a common prior, which is one reason it trades.</p>
+    <p class="note">Why private values stay in: drop the habitat term \(\alpha v_{ik}\) and give everyone the same \(\lambda\), and with a common prior the only equilibrium is no trade. Keep them, and trading has two motives at once, risk sharing (your current model) and speculation on information (the betting model). The interesting question is how the second rides on the first.</p>
+  </div>
+</section>
+
+<!-- 5 -->
+<section id="utility">
+  <div class="sec-head"><span class="num">05</span><h2>Utility functions, and what each implies for the bet size</h2></div>
+  <div class="col">
+    <p>Take one binary contract at price \(q\) and an agent with belief \(p\) who buys \(x\) contracts (negative \(x\) sells). Wealth is \(W_0+x(1-q)\) with probability \(p\) and \(W_0-xq\) otherwise. Each utility gives a demand \(x^*(p,q)\):</p>
+  </div>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Utility</th><th>Optimal position \(x^*\)</th><th>What it implies</th></tr></thead>
+    <tbody>
+      <tr><td>Mean–variance (your page-7 utility with \(\lambda=2\lambda_i\))<br>\(\mathbb E W-\tfrac{\lambda}{2}\operatorname{Var}W\)</td><td>\(\dfrac{p-q}{\lambda\,p(1-p)}\)</td><td>Linear in the edge. Bets grow without bound near certainty.</td></tr>
+      <tr><td>CARA \(\;-e^{-\lambda W}\)</td><td>\(\dfrac{\operatorname{logit}p-\operatorname{logit}q}{\lambda}\)</td><td>Exactly the <b>log-score proper bet</b> scaled by \(1/\lambda\) (derivation below). The market price is the risk-tolerance-weighted mean of beliefs in log-odds.</td></tr>
+      <tr><td>Log / Kelly \(\;\ln W\), fraction \(1/\lambda\)</td><td>\(\dfrac{W}{\lambda}\cdot\dfrac{p-q}{q(1-q)}\)</td><td>Bet size scales with current wealth, so winners get louder. Can lose in expectation when \(p\) is wrong (prophets-profit, Example 1).</td></tr>
+      <tr><td>Brier proper bet</td><td>\(\dfrac{4(p-q)}{\lambda}\)</td><td>Variance-blind, so it bets the same at 0.5 and at 0.02. Most robust when the forecaster beats the market.</td></tr>
+      <tr><td>Prospect theory (weights \(w_\gamma\), loss aversion \(\kappa\))</td><td>CARA on \(w_\gamma(p)\) with losses scaled by \(\kappa\)</td><td>Creates an endogenous no-trade band and overweights small probabilities, so longshots get bought up.</td></tr>
+      <tr><td>Risk-neutral with cap</td><td>\(\pm X_{\max}\)</td><td>Bang-bang. Everyone hits the cap, so the price stalls once capital is used up.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="col">
+    <h3>CARA is the log-score bet</h3>
+    <p>The first-order condition for \(-e^{-\lambda W}\) is \(p(1-q)e^{-\lambda x(1-q)}=(1-p)q\,e^{\lambda xq}\), so</p>
+    <div class="math">\[ e^{\lambda x}=\frac{p(1-q)}{(1-p)q}\quad\Longrightarrow\quad x^*=\frac1\lambda\Big(\log\tfrac{p}{1-p}-\log\tfrac{q}{1-q}\Big). \]</div>
+    <p>For the log score \(G(p)=\sum_k p_k\log p_k\), the proper bet is \(s=\nabla G(p)-\nabla G(q)=\log p-\log q\) per outcome. On the two-outcome market, YES minus NO exposure is \(\operatorname{logit}p-\operatorname{logit}q\). So a CARA investor <em>is</em> a log-score prophet with stake \(1/\lambda\), and the robust-profitability theorem applies to your agents directly.</p>
+
+    <h3>Recommended utility for the project</h3>
+    <p>Keep your quasilinear structure and add the three betting ingredients: beliefs, horizon, and correlation across nested contracts. The certainty equivalent of agent \(i\) holding \(\mathbf x_i\) at time \(t\):</p>
+    <div class="math">\[ \mathrm{CE}_i(\mathbf x_i)=m_i+\sum_{k}\Big[\underbrace{D_k\,\mu_{ik}}_{\text{own belief}}+\underbrace{\alpha v_{ik}}_{\text{habitat}}-\underbrace{r_i\,c_k(x_{ik})\,(T_k-t)}_{\text{capital lockup}}\Big]x_{ik}\;-\;\frac{\lambda_i}{2}\,\mathbf x_i^{\!\top}\Sigma_i\,\mathbf x_i \]</div>
+    <div class="math">\[ \mu_{ik}=1-L\,\big(1-\hat S_i(T_k)\big),\qquad (\Sigma_i)_{jk}=L^2D_jD_k\big(\hat S_i(T_{\max(j,k)})-\hat S_i(T_j)\hat S_i(T_k)\big), \]</div>
+    <p>where \(\hat S_i(T)=\mathbb E_{\mu_i}[e^{-hT}]\) is agent \(i\)'s survival belief. With diagonal \(\Sigma_i\) and a shared belief this is your current \(V_i\). The off-diagonal terms matter: survival to 20y implies survival to 2y, so the nested contracts are strongly correlated and a hazard shock moves all of them together.</p>
+    <p>Then add one decision rule on top, the tolerance band: agent \(i\) re-optimises only when \(\max_k \lvert a_{ik}-q_k\rvert>\varepsilon_i\), where \(a_{ik}\) is the marginal value from page 7 of the slides. This is the simplest model of attention or transaction cost.</p>
+  </div>
+</section>
+
+<!-- 6 -->
+<section id="demand">
+  <div class="sec-head"><span class="num">06</span><h2>Demand curves: how much each investor type bets</h2></div>
+  <div class="col">
+    <h3>Where \(p\) comes from</h3>
+    <p>\(p\) is the bettor's own probability of default at the moment they trade. Nobody picks it; it is the output of the belief rule in section 07, and it changes as news arrives:</p>
+  </div>
+  <div class="pipe" aria-label="How a belief is formed">
+    <div><b>Prior</b><span>\(\ell_{i,0}\): what the trader believed before the news</span></div>
+    <div><b>Reads the news?</b><span>chance = attention per period</span></div>
+    <div><b>Weighs it</b><span>\(b\): conservative &lt; 1 &lt; overconfident</span></div>
+    <div><b>Overreacts</b><span>\(\theta\): spike on fresh news</span></div>
+    <div><b>Wishful tilt</b><span>\(\omega\): toward the preferred outcome</span></div>
+    <div><b>Leans on price</b><span>\(\varphi\): blends with the market price \(q\)</span></div>
+    <div class="out"><b>\(p\)</b><span>goes into the demand curve</span></div>
+  </div>
+  <div class="col">
+    <p class="cap" style="margin-top:0">In the simulator (section 13) the same pipeline is simplified: each trader's prior is \(\operatorname{logit}0.20+\mathcal N(0,0.25^2)\); a trader who reads the news jumps to \(\operatorname{logit}0.45+\mathcal N(0,\sigma_s^2)\); one who has not yet read it blends their prior with the price they last saw. In the LLM version, \(p\) is the probability the model reports.</p>
+  </div>
+  <div class="fig">
+    <div class="seg" role="group" aria-label="Demand view"><button id="dm-util" aria-pressed="true">Six utilities, one belief</button><button id="dm-prof" aria-pressed="false">Seven investor profiles</button></div>
+    <div id="dm-prof-ui" hidden>
+      <div class="fig-title">Each profile's bet against the market price, \(t\) periods after the news</div>
+      <div class="fig-sub">Each profile's belief comes from its belief path in section 09 (same signal draw), then is blended with the price by its \(\varphi\). Utility, \(\lambda\) and \(\varepsilon\) are the profile medians. The hedger starts short one default contract (a bondholder). Positive buys default protection.</div>
+      <div class="controls">
+        <div class="ctl"><label for="dp-t">Periods since the news <output id="dp-t-o"></output></label><input id="dp-t" type="range" min="0" max="30" step="1" value="6"></div>
+        <div class="ctl"><label for="dp-q">Market price \(q\) to read bets at <output id="dp-q-o"></output></label><input id="dp-q" type="range" min="0.05" max="0.6" step="0.01" value="0.3"></div>
+      </div>
+      <div class="legend" id="dp-legend"></div>
+      <div class="chart" id="dp-chart"></div>
+      <div class="tbl-wrap" style="margin:12px 0 0"><table id="dp-table"></table></div>
+      <p class="cap">At \(t=0\) every belief sits near the 0.225 prior (the partisan lower), so at \(q=0.30\) everyone except the hedger sells or stays out; the hedger buys protection anyway, as insurance. Six periods in, the profiles split: the overconfident trader and the news chaser have already moved to 0.40–0.45 and buy, the professional has not read the news yet and still sells, and the partisan sells hardest. The inattentive holder and the gambler stay inside their no-trade bands. By \(t=20\) the attentive profiles agree near 0.45, and the remaining disagreement comes from the partisan and the inattentive holder. That disagreement is what a betting market trades on.</p>
+    </div>
+    <div id="dm-util-ui">
+      <div class="fig-title">Target position \(x^*\) against the market price \(q\), for a belief you set</div>
+      <div class="fig-sub">Positive buys YES, negative sells. Shaded band: no action inside the tolerance band. Position capped at ±3 contracts.</div>
+      <div class="controls">
+        <div class="ctl"><label for="d-p">Belief \(p\) <output id="d-p-o"></output></label><input id="d-p" type="range" min="0.02" max="0.98" step="0.01" value="0.45"></div>
+        <div class="ctl"><label for="d-lam">Risk aversion \(\lambda\) <output id="d-lam-o"></output></label><input id="d-lam" type="range" min="0.2" max="10" step="0.1" value="1"></div>
+        <div class="ctl"><label for="d-tol">Tolerance band \(\varepsilon\) <output id="d-tol-o"></output></label><input id="d-tol" type="range" min="0" max="0.2" step="0.01" value="0.05"></div>
+      </div>
+      <div class="legend" id="d-legend"></div>
+      <div class="chart" id="d-chart"></div>
+      <p class="cap">Move \(p\) toward 0.05 to see the longshot zone. Kelly and CARA bet hard there; the Brier bet stays a straight line; prospect theory buys the longshot even when \(p\) is slightly below \(q\).</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- B1 -->
+<section id="beliefs">
+  <div class="sec-head"><span class="num">07</span><h2>How beliefs differ: what the research says</h2></div>
+  <div class="col">
+    <p>Preferences (risk aversion, loss aversion, tolerance) can differ freely across agents; nothing in the no-trade argument stops that. The open question is how to make <em>beliefs</em> differ in a way that is defensible. The literature offers four routes, from most to least rational:</p>
+    <ol class="steps">
+      <li><b>Different priors, same updating.</b> Agents start from different distributions and update correctly. Disagreement persists and creates speculative trade (Harrison–Kreps 1978; Scheinkman–Xiong 2003). Morris (1995) argues the common prior is a modelling choice, not a requirement of rationality.</li>
+      <li><b>Same prior, private signals.</b> Fully rational; beliefs differ only by information (Grossman–Stiglitz 1980; Kyle 1985). Needs noise or hedging traders, or nobody trades.</li>
+      <li><b>Same prior, biased updating.</b> Agents see the same kind of signals but weigh them wrongly: too little (conservatism), too much (overconfidence), or by how representative the news looks (diagnostic expectations). These biases are measured in the lab and in forecaster surveys.</li>
+      <li><b>Same belief, distorted at the decision.</b> Agents know the probability but act on a weighted version of it (probability weighting). This is the best-supported explanation for the favourite–longshot bias in betting markets.</li>
+    </ol>
+    <p>One updating rule covers routes 1, 3 and 4. Let \(\ell_{i,t}\) be agent \(i\)'s log-odds that the hazard is high, and \(\mathrm{LLR}_t\) the log-likelihood ratio of the period-\(t\) signal:</p>
+    <div class="math">\[ \ell_{i,t}=a_i\,\ell_{i,t-1}+\mathbb 1\{i\text{ attends at }t\}\;b_i\,\mathrm{LLR}_t,\qquad \tilde\ell_{i,t}=\ell_{i,t}+\theta_i\,(\ell_{i,t}-\ell_{i,t-1}), \]</div>
+    <div class="math">\[ p^{\text{belief}}_{i,t}=\sigma\!\big(\operatorname{logit}P(E\mid\tilde\ell_{i,t})+\omega_i\big),\qquad p^{\text{decision}}_{i,t}=w_{\gamma_i}\!\Big(\sigma\big((1-\varphi_i)\operatorname{logit}p^{\text{belief}}_{i,t}+\varphi_i\operatorname{logit}q_t\big)\Big). \]</div>
+    <p>A Bayesian has \(a=b=1\), \(\theta=\omega=0\), \(\gamma=1\) and attends every period. Each other parameter is one documented bias: \(b\neq1\) mis-weighting of evidence (Grether 1980; Benjamin 2019), \(\theta>0\) diagnostic overreaction (Bordalo, Gennaioli and Shleifer 2018), \(\omega\neq0\) wishful thinking (Forsythe et al. 1992), attention below 1 inattention (Sims 2003; DellaVigna–Pollet 2009), \(\varphi\) learning from price, and \(\gamma<1\) probability weighting (Tversky–Kahneman 1992). Different priors \(\ell_{i,0}\) give route 1.</p>
+  </div>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Finding</th><th>Source</th><th>Sets</th></tr></thead>
+    <tbody>
+      <tr><td>In lab updating tasks people under-react to signals and partly ignore base rates</td><td>Grether 1980; Benjamin 2019 (Handbook of Behavioral Economics)</td><td>\(b<1\), \(a<1\)</td></tr>
+      <tr><td>Investors overestimate the precision of their private information and attribute wins to skill</td><td>Daniel, Hirshleifer and Subrahmanyam 1998; Odean 1998</td><td>\(b>1\) on own signals</td></tr>
+      <tr><td>Households that trade most earn the least; men trade about 45% more than women</td><td>Barber–Odean 2000, 2001</td><td>Overconfident retail profile</td></tr>
+      <tr><td>Overconfident and sensation-seeking investors trade more</td><td>Grinblatt–Keloharju 2009</td><td>Low tolerance band, high turnover</td></tr>
+      <tr><td>Individual forecasters overreact to news while consensus forecasts underreact</td><td>Bordalo, Gennaioli, Ma and Shleifer 2020; Coibion–Gorodnichenko 2015</td><td>\(\theta>0\) for individuals; slow aggregate</td></tr>
+      <tr><td>Beliefs overweight outcomes that the news makes look representative</td><td>Bordalo, Gennaioli and Shleifer 2018</td><td>\(\theta\)</td></tr>
+      <tr><td>Investors extrapolate recent returns</td><td>Greenwood–Shleifer 2014</td><td>Trend chasers in the simulator</td></tr>
+      <tr><td>News released when attention is low is priced more slowly</td><td>DellaVigna–Pollet 2009; Sims 2003</td><td>Attention rate</td></tr>
+      <tr><td>Partisan traders bet on their own side, but the price is set by less-biased marginal traders</td><td>Forsythe, Nelson, Neumann and Wright 1992 (Iowa Electronic Markets)</td><td>\(\omega\); why prices can be right when most traders are not</td></tr>
+      <tr><td>Loss aversion near 2.25, probability weighting near 0.61–0.69</td><td>Tversky–Kahneman 1992</td><td>\(\kappa\), \(\gamma\)</td></tr>
+      <tr><td>Most lab subjects are risk averse, and more so at higher stakes</td><td>Holt–Laury 2002</td><td>\(\lambda\) distribution</td></tr>
+      <tr><td>Risk attitudes vary widely and a simple survey question predicts real choices</td><td>Dohmen et al. 2011</td><td>How to elicit \(\lambda\) for LLM personas</td></tr>
+      <tr><td>The favourite–longshot bias fits misperceived probabilities better than risk-loving preferences</td><td>Snowberg–Wolfers 2010; Thaler–Ziemba 1988</td><td>\(\gamma<1\) for the gambler</td></tr>
+      <tr><td>Lottery-like assets attract a distinct, identifiable investor clientele</td><td>Kumar 2009</td><td>Longshot gambler profile</td></tr>
+      <tr><td>Prediction-market traders sort into distinct strategy types, from arbitrageurs to one-directional large traders</td><td>Rothschild–Sethi 2016 (Intrade)</td><td>Professional profile</td></tr>
+      <tr><td>With different priors and wealth effects, prices under-react to information</td><td>Ottaviani–Sørensen 2015</td><td>Why \(A(t)<1\) for a while</td></tr>
+      <tr><td>Prices of risk-averse traders are not mean beliefs</td><td>Manski 2006; Wolfers–Zitzewitz 2006</td><td>The two-bettor price below</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- B2 -->
+<section id="profiles">
+  <div class="sec-head"><span class="num">08</span><h2>Seven investor profiles</h2></div>
+  <div class="col"><p>Each profile is a distribution over the nine variables, so a simulated population can be drawn from a mix of profiles. The ranges are set from the findings above; they are a starting point to calibrate, not estimates.</p></div>
+  <div class="fig">
+    <div class="fig-title">Parameter ranges by profile</div>
+    <div class="fig-sub">Dot: median. Bar: 10th to 90th percentile. Dashed line: the rational benchmark.</div>
+    <div class="presets" id="pv-chips" role="group" aria-label="Variable"></div>
+    <div class="chart" id="pv-chart"></div>
+    <p class="cap" id="pv-note"></p>
+  </div>
+  <div class="tbl-wrap"><table id="pv-table"></table></div>
+</section>
+
+<!-- B3 -->
+<section id="paths">
+  <div class="sec-head"><span class="num">09</span><h2>Same news, different beliefs</h2></div>
+  <div class="col"><p>Every profile receives the same stream of signals after the hazard rises: each period a signal with \(\mathrm{LLR}_t\sim\mathcal N(\tfrac12,1)\) favouring the high-hazard state. The true default probability moves from 0.20 to 0.45. Each line uses the profile's median parameters and its own random attention draws.</p></div>
+  <div class="fig">
+    <div class="presets" id="bp-chips" role="group" aria-label="Profiles shown"></div>
+    <div class="legend" id="bp-legend"></div>
+    <div class="chart" id="bp-chart"></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="chip" id="bp-redraw">Draw new signals</button><span class="cap" style="margin:0" id="bp-seed"></span></div>
+    <p class="cap">Overconfident traders move fastest but also swing hardest on contrary signals, with about twice the Bayesian path length. News chasers spike on every piece of news they read, with two to four times the Bayesian path length. Inattentive holders barely move in 30 periods. The partisan settles at the wrong level, near 0.27, because \(\omega\) shifts every belief toward "no default". The gambler's line is the decision weight: above the belief while the probability is small, below it near 0.45. In this two-state model no belief can pass 0.45, so overreaction shows up as volatility rather than overshoot.</p>
+  </div>
+</section>
+
+<!-- B4 -->
+<section id="duel">
+  <div class="sec-head"><span class="num">10</span><h2>Two bettors: what probability does their market set?</h2></div>
+  <div class="col">
+    <p>Take two bettors and one contract that pays 1 if the issuer defaults. Each has a belief, a utility, a tolerance band, and possibly an existing exposure: a bondholder is already short default. Two prices are computed:</p>
+    <ul>
+      <li><b>Market-clearing price</b> \(q^*\): both act as price takers in an order book, and \(x_A(q^*)+x_B(q^*)=0\). This is the "market probability". For two CARA bettors it has a closed form, the risk-tolerance-weighted average of log-odds: \(\operatorname{logit}q^*=\dfrac{\operatorname{logit}p_A/\lambda_A+\operatorname{logit}p_B/\lambda_B}{1/\lambda_A+1/\lambda_B}\).</li>
+      <li><b>Nash bargain</b>, your OTC rule: choose the quantity and payment that maximise the product of the two certainty-equivalent gains. The quantity matches the market; the average price splits the surplus.</li>
+    </ul>
+  </div>
+  <div class="fig">
+    <div class="presets" id="du-presets" role="group" aria-label="Matchups"></div>
+    <div class="grid2" id="du-panels"></div>
+    <div class="stats" id="du-stats"></div>
+    <div class="grid2">
+      <div><div class="fig-title">A's demand meets B's supply</div><div class="legend" id="du-legend"></div><div class="chart" id="du-chart"></div></div>
+      <div><div class="fig-title">Price as A becomes more risk averse</div><div class="legend" id="du-legend2"></div><div class="chart" id="du-sweep"></div></div>
+    </div>
+    <p class="cap" id="du-note"></p>
+  </div>
+</section>
+
+<!-- MS -->
+<section id="structure">
+  <div class="sec-head"><span class="num">11</span><h2>Book or peer-to-peer? And does the original framing fit?</h2></div>
+  <div class="col">
+    <h3>Who is in the market</h3>
+    <p>Both structures use the same population; they differ in how many traders act at once and how a price forms. In the simulator the default market has <b>80 traders</b>:</p>
+    <ul>
+      <li><b>About 41 informed traders</b> (85% are belief traders, and 60% of those eventually read the news).</li>
+      <li><b>About 27 uninformed traders</b> who never read it and can only learn from prices.</li>
+      <li><b>About 12 liquidity traders</b> (15%) who trade random amounts for their own reasons, such as hedging.</li>
+    </ul>
+    <p>Each seed draws the types at random, so the exact counts vary from run to run; the simulator prints them for each run. Your slides have <b>90 investors</b> in three maturity groups of 30, and no liquidity traders.</p>
+  </div>
+  <div class="fig">
+    <div class="fig-title">Who acts in one step</div>
+    <div class="fig-sub">Each dot is a trader. Filled dots act this step; faded dots wait.</div>
+    <div class="legend" id="pp-legend"></div>
+    <div class="chart" id="pp-chart"></div>
+    <p class="cap">The default book and peer-to-peer runs are sparse: 3 or 4 traders act per step, so each trader acts about once every 20–27 steps. Your slides' protocol is dense: a random perfect matching pairs all 90 investors every round (45 pairs). An order book can be made equally busy with 45 arrivals per step.</p>
+  </div>
+
+  <div class="col">
+    <h3>Your slides vs. the betting version, side by side</h3>
+  </div>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th></th><th>Your slides (OTC bond market)</th><th>Betting version on this page</th><th>Same?</th></tr></thead>
+    <tbody>
+      <tr><td>Participants</td><td>90 investors, 3 maturity groups of 30</td><td>80 by default (about 41 informed, 27 uninformed, 12 liquidity); 90 in the slides preset</td><td><span class="fit mid">Adjustable</span></td></tr>
+      <tr><td>What is traded</td><td>6 zero-coupon bonds and cash</td><td>1 binary default contract and cash (or the 7-bucket strip)</td><td><span class="fit mid">Equivalent payoff</span></td></tr>
+      <tr><td>Who meets</td><td>Random perfect matching: all 90, 45 pairs per round</td><td>Book: 3 arrivals per step. Peer-to-peer: 2 random pairs per step, or your perfect matching</td><td><span class="fit hi">Can match exactly</span></td></tr>
+      <tr><td>How the price forms</td><td>Nash bargain over a bond bundle and cash</td><td>Book: best bid and ask. Peer-to-peer: the pair's clearing price (same quantity as Nash; cash split differs)</td><td><span class="fit hi">Peer-to-peer matches</span></td></tr>
+      <tr><td>Who sees the price</td><td>Only the two parties</td><td>Book: everyone. Peer-to-peer: the two parties, or everyone with a tape</td><td><span class="fit hi">Peer-to-peer matches</span></td></tr>
+      <tr><td>What traders know</td><td>Full information (everyone knows \(h\) and each other's utility), or own type only in the private-information runs</td><td>Private, noisy news read at random times; others only see prices</td><td><span class="fit lo">Different</span></td></tr>
+      <tr><td>Why they trade</td><td>Different maturity preferences and risk aversion</td><td>Different beliefs, plus risk aversion and liquidity needs</td><td><span class="fit lo">Different</span></td></tr>
+      <tr><td>The shock</td><td>Risk-aversion or hazard change, seen by everyone at once</td><td>News about the hazard, reaching traders at different times</td><td><span class="fit lo">Different</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="col">
+    <p class="note"><b>Does the original framing fit?</b> The market structure fits: bilateral meetings, random matching, prices only the two parties see, and Nash bargaining all carry over, and the "your slides' protocol" preset uses your exact matching. What has to change is the <em>reason to trade</em>. In your slides everyone knows the shock, so trade comes from preferences. To study how a market takes in news, the news must reach traders privately and at different times, and something must keep trade going (keep the habitat values, or add liquidity traders). The order book was a different structure all along; it belongs with your planned public-price extension, not the baseline.</p>
+    <p>The game definition in section 04 now treats the mechanism as a parameter: \(\mathcal M\in\{\mathcal M_{\text{OTC}},\ \mathcal M_{\text{OTC+tape}},\ \mathcal M_{\text{CDA}}\}\). In \(\mathcal M_{\text{OTC}}\), each round a random matching pairs traders; a matched pair \((i,j)\) proposes \((\Delta,z)\) from its <em>estimates</em> of the other's value; the trade executes only if both true gains are positive; and each trader observes only its own trade prices. \(\mathcal M_{\text{OTC+tape}}\) adds the public history of trade prices. An optional parameter \(\eta\) is the chance that two traders who meet also share what they know (Duffie, Malamud and Manso 2009).</p>
+  </div>
+
+  <div class="fig">
+    <div class="seg" role="group" aria-label="Trading intensity"><button id="ms-low" aria-pressed="true">Sparse: 3–4 traders per step</button><button id="ms-high" aria-pressed="false">Busy: 45–90 traders per step</button></div>
+    <div class="fig-title">Same shock, different market structures</div>
+    <div class="fig-sub">CARA traders, baseline settings, average of 12 seeds. News reading runs on the same clock in every run (3% chance per step), so only trading activity differs.</div>
+    <div class="legend" id="ms-legend"></div>
+    <div class="chart" id="ms-chart"></div>
+  </div>
+  <div class="tbl-wrap"><table id="ms-table"></table></div>
+  <div class="col">
+    <ul>
+      <li><b>Activity matters more than structure.</b> With 3–4 traders per step, the book and peer-to-peer markets need 44–48 steps to absorb half the news. With everyone trading each step, your slides' protocol needs 25, and a book with the same activity needs 27. This is the price-side version of your page-18 result that recovery scales with the number of meetings.</li>
+      <li><b>A public tape is the biggest single lever.</b> It cuts the half-absorption time from 44 to 26 steps in the sparse peer-to-peer market, and from 25 to 4 under your slides' protocol, because uninformed traders learn from everyone's trades instead of only their own.</li>
+      <li><b>Dense peer-to-peer trading overshoots.</b> Under your slides' protocol without a tape, the final price ends 0.05 above the truth and the pre-shock price drifts up to about 0.26: liquidity traders trade every step and pay whatever their partner asks.</li>
+      <li><b>The prices are measured differently.</b> Peer-to-peer reports a moving average of transaction prices, as TRACE does for bonds; the book reports the quote midpoint, set by the marginal quote.</li>
+      <li>Related theory: decentralised trade with private information eventually reveals it (Golosov, Lorenzoni and Tsyvinski 2014); OTC search frictions (Duffie, Gârleanu and Pedersen 2005); TRACE transparency lowered bond trading costs (Bessembinder, Maxwell and Venkataraman 2006; Edwards, Harris and Piwowar 2007).</li>
+    </ul>
+  </div>
+</section>
+
+<!-- watch -->
+<section id="watch">
+  <div class="sec-head"><span class="num">12</span><h2>Watch the traders trade</h2></div>
+  <div class="col">
+    <p>The "Who met" circle from the main site, rebuilt for the betting market. Each dot is a trader, grouped around the circle by type: informed traders, who will read the news at some point, uninformed traders, who never read it, and liquidity traders, who trade for reasons of their own. A ring around a dot means the trader has the news by this step. The short spoke shows the trader's position: pointing out means they hold default contracts, pointing in means they have sold them.</p>
+    <p>Lines are meetings. In peer-to-peer markets a solid line is a trade, thicker for a bigger trade, and a dashed line is a meeting with no trade. An amber line means one trader passed the news to the other. In the order book and the market maker, a dashed spoke is a trader arriving at the venue, and a solid line joins the two sides of a fill. The run is computed once whenever you change a setting; Play replays the stored steps.</p>
+  </div>
+  <div class="fig">
+    <div class="presets" id="tc-presets" role="group" aria-label="Market presets"></div>
+    <div class="controls" id="tc-controls"></div>
+    <div class="tc-play">
+      <button class="chip" id="tc-play" type="button">Pause</button>
+      <button class="chip" id="tc-step" type="button">Step</button>
+      <button class="chip" id="tc-news" type="button">Jump to the news</button>
+      <button class="chip" id="tc-restart" type="button">Restart</button>
+      <div class="ctl tc-slider"><label for="tc-t">Step <output id="tc-t-o"></output></label><input id="tc-t" type="range" min="0" max="599" step="1" value="90"></div>
+      <div class="ctl tc-sel"><label for="tc-trail">Lines shown</label><select id="tc-trail"><option value="1">This step only</option><option value="5">Last 5 steps</option><option value="20">Last 20 steps</option></select></div>
+      <div class="ctl tc-sel"><label for="tc-speed">Speed</label><select id="tc-speed"><option value="4">Slow</option><option value="12" selected>Normal</option><option value="30">Fast</option></select></div>
+    </div>
+    <p class="cap" id="tc-who" style="margin:0 0 6px"></p>
+    <div class="stats" id="tc-stats"></div>
+    <div class="tc-grid">
+      <div>
+        <div class="fig-title" id="tc-title">Who met</div>
+        <div class="legend" id="tc-legend"></div>
+        <div id="tc-circle" class="tc-circle"></div>
+      </div>
+      <div>
+        <div class="fig-title">Price, average belief and the truth</div>
+        <div class="legend" id="tc-plegend"></div>
+        <div class="chart" id="tc-price"></div>
+        <div class="fig-title" style="margin-top:14px">Share of traders who have the news</div>
+        <div class="fig-sub" style="margin:2px 0 6px">Non-liquidity traders who have read it or heard it from a partner, as a share of all of them, so the axis is the same for any number of traders.</div>
+        <div class="chart" id="tc-know"></div>
+        <div class="tc-focus" id="tc-focus"></div>
+      </div>
+    </div>
+    <p class="cap" id="tc-cap"></p>
+  </div>
+</section>
+
+<!-- 7 -->
+<section id="sim">
+  <div class="sec-head"><span class="num">13</span><h2>Simulator: a news shock hits a binary market</h2></div>
+  <div class="col">
+    <p>80 traders, one contract on "issuer defaults before \(T\)". The true probability is 0.20 until step 120, when news moves it to 0.45. A share of traders receive the news, each at a random attention time and with noise. Others can only infer it from the price. Liquidity traders trade random amounts at market. In the order book, traders quote around their own inventory-dependent reservation prices, so risk aversion widens spreads. In the peer-to-peer settings, random pairs meet and trade at their pairwise clearing price.</p>
+  </div>
+  <div class="fig">
+    <div class="presets" id="presets" role="group" aria-label="Scenario presets"></div>
+    <div class="controls" id="sim-controls"></div>
+    <p class="cap" id="sim-who" style="margin:0 0 6px"></p>
+    <div class="stats" id="sim-stats"></div>
+    <div class="grid2">
+      <div><div class="fig-title">Price vs full-information value</div><div class="legend" id="sim-legend"></div><div class="chart" id="sim-price"></div></div>
+      <div><div class="fig-title">Share of the news absorbed, \(A(t)\)</div><div class="fig-sub" style="margin:4px 0 6px">10-step average. 1.0 means the price fully reflects the news.</div><div class="chart" id="sim-abs"></div></div>
+    </div>
+    <p class="cap">One seeded run, recomputed live in your browser. Change the seed to see run-to-run noise; the sweeps in section 15 average 5 seeds per cell.</p>
+  </div>
+  <div class="fig">
+    <div class="fig-title">Who profits: expected P&amp;L by how late a trader read the news</div>
+    <div class="fig-sub">Baseline settings, 8 seeds pooled. Expected P&amp;L at the true probability 0.45, per trader, in contract units.</div>
+    <div class="chart" id="learn-chart"></div>
+    <p class="cap">Early readers earn the most, late readers less, and uninformed traders who lean on the price roughly break even. Liquidity traders pay for all of it. This matches your finding on page 17 of the slides that early participation captures more gains, and the PI's caveat that edges vanish close to the event.</p>
+  </div>
+</section>
+
+<!-- 8 -->
+<section id="compare">
+  <div class="sec-head"><span class="num">14</span><h2>Six investor models, same shock</h2></div>
+  <div class="fig">
+    <div class="seg" role="group" aria-label="Mechanism"><button id="mc-cda" aria-pressed="true">Order book (CDA)</button><button id="mc-lmsr" aria-pressed="false">Market maker (LMSR)</button></div>
+    <div class="fig-title">Average price path, 8 seeds</div>
+    <div class="legend" id="cmp-legend"></div>
+    <div class="chart" id="cmp-chart"></div>
+  </div>
+  <div class="tbl-wrap"><table id="cmp-table"></table></div>
+  <div class="col">
+    <p>What stands out:</p>
+    <ul>
+      <li><b>No model gets all the way.</b> With 40% of traders never informed, the price settles below 0.45. A price aggregates beliefs weighted by risk tolerance and budget; it does not pool the information.</li>
+      <li><b>Kelly and Brier absorb fastest</b> among the belief-driven models; mean–variance is slowest because it shrinks bets as \(p(1-p)\) grows.</li>
+      <li><b>Prospect theory looks fast for the wrong reason.</b> It starts well above 0.20 because loss-averse traders overweight the small default probability, so the pre-shock price was already biased toward the news.</li>
+      <li><b>Risk-neutral traders with a cap stall</b> in the order book: everyone sits at the cap before the shock, so nobody has capital left to move the price.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 9 -->
+<section id="sweeps">
+  <div class="sec-head"><span class="num">15</span><h2>Parameter sweeps</h2></div>
+  <div class="col"><p>Each cell averages 5 seeds of the CDA with CARA traders. Hover a cell for the value.</p></div>
+  <div class="grid2">
+    <div class="fig"><div class="fig-title">A · Tolerance and attention</div><div class="fig-sub">Post-shock mispricing, mean \(\lvert q_t-\bar p\rvert\). Higher is worse.</div><div class="chart" id="h1"></div><div class="hm-legend" id="h1-l"></div>
+      <p class="cap">Attention matters most: mispricing roughly halves from the slowest to the fastest readers. A wider band lowers mispricing here because it silences the uninformed sellers as much as the informed buyers. At ε = 0.2 it also cuts volume by about 45%.</p></div>
+    <div class="fig"><div class="fig-title">B · Risk aversion and liquidity traders</div><div class="fig-sub">Post-shock mispricing. Higher is worse.</div><div class="chart" id="h2"></div><div class="hm-legend" id="h2-l"></div>
+      <p class="cap">Limits to arbitrage: when informed traders are risk averse, liquidity flow pushes the price around and nobody leans against it. Mispricing rises from about 0.10 to 0.38.</p></div>
+    <div class="fig"><div class="fig-title">C · Time to resolution and cost of capital</div><div class="fig-sub">Pre-shock price minus true 0.20. Orange is overpriced.</div><div class="chart" id="h3"></div><div class="hm-legend" id="h3-l"></div>
+      <p class="cap">Long-dated contracts on unlikely events drift toward 50%: shorting a 20% event locks up 0.80 per contract until resolution. This is the longshot bias that would hit 2–20 year default contracts.</p></div>
+    <div class="fig"><div class="fig-title">D · Who gets the news, and learning from price</div><div class="fig-sub">Final price minus true 0.45. Blue is underpriced.</div><div class="chart" id="h4"></div><div class="hm-legend" id="h4-l"></div>
+      <p class="cap">If uninformed traders ignore the price, the market only reaches the truth when nearly everyone is informed. If they lean hard on the price, the gap at 40% informed shrinks from −0.17 to −0.04. This is Grossman–Stiglitz in one picture.</p></div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section id="alts">
+  <div class="sec-head"><span class="num">16</span><h2>Other ways to model investor behaviour</h2></div>
+  <div class="col"><p>Your three axes (value-update tolerance, risk aversion, horizon) are rows 6, 1 and 9 below. These are the alternatives, ordered from simplest to richest.</p></div>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>#</th><th>Model</th><th>Captures</th><th>Parameters</th><th>Use it for</th></tr></thead>
+    <tbody>
+      <tr><td class="num">0</td><td>Zero-intelligence, budget-constrained (Gode–Sunder 1993)</td><td>How much the mechanism does on its own</td><td>Quote range</td><td>Baseline: the CDA reaches efficiency even with random traders</td></tr>
+      <tr><td class="num">1</td><td>Utility maximiser (CARA, CRRA, Kelly, mean–variance)</td><td>Risk aversion and bet size</td><td>\(\lambda_i\), wealth</td><td>The core belief trader (sections 05, 06 and 14)</td></tr>
+      <tr><td class="num">2</td><td>Proper-bet trader (Gu et al. 2026)</td><td>Sizing tied to a scoring rule</td><td>Scoring rule \(G\), stake</td><td>LLM agents that output a probability</td></tr>
+      <tr><td class="num">3</td><td>Informed + noise traders (Kyle 1985; Glosten–Milgrom 1985)</td><td>Adverse selection, spreads, price impact</td><td>Informed share, noise variance</td><td>Analytical benchmark for absorption speed</td></tr>
+      <tr><td class="num">4</td><td>Rational expectations, learning from price (Grossman–Stiglitz 1980)</td><td>Price as a signal; free-riding on research</td><td>Weight on price</td><td>Sweep D</td></tr>
+      <tr><td class="num">5</td><td>Heterogeneous priors ("agree to disagree")</td><td>Speculative trade without private values</td><td>Prior dispersion</td><td>Getting around no-trade</td></tr>
+      <tr><td class="num">6</td><td>Sticky or inattentive updating (Mankiw–Reis 2002; Sims 2003)</td><td>Slow reaction, tolerance bands</td><td>Attention rate \(a_i\), band \(\varepsilon_i\), update speed</td><td>Sweep A; your "updated values tolerance"</td></tr>
+      <tr><td class="num">7</td><td>Extrapolators and momentum traders (De Long et al. 1990; Hong–Stein 1999)</td><td>Overshooting and bubbles</td><td>Lookback, strength</td><td>Simulator "Trend chasers" preset</td></tr>
+      <tr><td class="num">8</td><td>Prospect theory (Kahneman–Tversky 1979)</td><td>Longshot bias, no-trade band from loss aversion</td><td>\(\kappa\), \(\gamma\)</td><td>Realistic retail bettors</td></tr>
+      <tr><td class="num">9</td><td>Horizon and capital-lockup preference</td><td>Maturity as time to resolution; habitat</td><td>\(r_i\), \(d_i^*\), \(\tau_i\)</td><td>Sweep C; your existing habitat term</td></tr>
+      <tr><td class="num">10</td><td>Quantal response (logit QRE, McKelvey–Palfrey 1995)</td><td>Noisy best response</td><td>Precision \(\beta\)</td><td>A tunable bridge between ZI (\(\beta=0\)) and optimiser (\(\beta\to\infty\))</td></tr>
+      <tr><td class="num">11</td><td>Learning agents (reinforcement learning, fictitious play)</td><td>Strategies that adapt to the book</td><td>Learning rate, state features</td><td>Approximating equilibrium strategies</td></tr>
+      <tr><td class="num">12</td><td>LLM agents (your current work)</td><td>Language-level reasoning and inference</td><td>Prompt, model</td><td>Compare against rows 1–2 with the same shock</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="col">To fit these to data, TRACE trade-by-trade prices around rating changes or earnings give you real absorption curves \(A(t)\) for corporate bonds. Rows 3, 4 and 6 have few parameters and fit those curves well.</p>
+</section>
+
+<!-- 11 -->
+<section id="papers">
+  <div class="sec-head"><span class="num">17</span><h2>How the papers connect</h2></div>
+  <div class="col">
+    <p>You mentioned three papers; two links came through (the Prophet Arena paper and the prophets-profit paper), plus the Prophet Arena site. Here is what each is useful for, and where it is not.</p>
+    <h3>Prophet Arena (Yang, Mahns, Li, Gu, Wu, Xu; arXiv 2510.17638)</h3>
+    <p><b>Useful.</b> (1) Its evaluation is a template for yours: Brier score and calibration error, with the normalised market price as a baseline forecaster. (2) Its timing result is your horizon axis: markets are beaten by frontier LLMs far from resolution but absorb breaking news faster close to it. Sweep C and the who-profits chart reproduce that shape. (3) Its ablation of context (market data only, sources only, both) is the same split as our weight on price vs private signal in sweep D.</p>
+    <p><b>Less useful.</b> It scores aggregate forecasts on mostly short-dated sports events (76%). It has no microstructure, so it cannot tell you how the price got there, which is your contribution.</p>
+    <h3>When do prophets profit (Gu, Kagan, Sun, Wu, Xu; arXiv 2607.06166)</h3>
+    <p><b>Useful, directly.</b> For a strictly proper score with convex potential \(G\), the proper bet is \(s_G=\nabla G(p)-\nabla G(q)\), and its expected profit splits as</p>
+    <div class="math">\[ \pi(s_G,p^{*}) = \underbrace{S(p;p^{*})-S(q;p^{*})}_{\text{forecast beats market}} \;+\; \underbrace{D_G(q,p)}_{\text{Bregman}} \;-\; \underbrace{L_\rho(s_G;q)}_{\text{liquidity loss}}. \]</div>
+    <p>(1) It gives your agents a principled sizing rule, and section 05 shows your CARA agents already follow it. (2) In a CDA the liquidity loss \(L_\rho\) can be read off the order book, so you can predict who should profit from a shock. (3) It suggests a clean ingestion criterion: the market has absorbed the news when no partially informed agent still beats the price under the score. For a cost-function market maker the Bregman term cancels the liquidity loss exactly, so profit equals the score gap; this is why the LMSR toggle in section 14 is worth keeping.</p>
+    <p><b>Caveat.</b> The guarantee is in expectation for a forecaster who already beats the market. It says nothing about how the market price forms, which is the part you simulate.</p>
+    <h3>The three caveats from the PI, mapped</h3>
+    <ol class="steps">
+      <li><b>Efficient markets are less exploitable.</b> Sweeps B and D are a dial on efficiency: more informed, less risk-averse, price-learning traders leave less edge.</li>
+      <li><b>Markets are efficient near the event.</b> The who-profits chart and sweep C: edge decays with reading delay, and capital-lockup bias decays as resolution nears.</li>
+      <li><b>Scoring rule must be strictly proper.</b> Brier and log both are; CARA is the log case. Kelly and max-margin are not proper bets, and the paper shows they can lose money for an accurate forecaster.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- 12 -->
+<section id="next">
+  <div class="sec-head"><span class="num">18</span><h2>Next experiments, in order</h2></div>
+  <div class="col">
+    <ol class="steps">
+      <li><b>Add the public tape to the existing market.</b> Keep private types and Nash bargaining, add a CDA venue alongside. Ask whether the same \(\mathbf x^*\) is reached, and whether cash is still path-dependent.</li>
+      <li><b>Make the shock private.</b> Replace the common \(h \to 1.25h\) with noisy signals arriving at attention times. Measure \(A(t)\), \(t_{50}\) and the loss integral.</li>
+      <li><b>Swap in the binary strip.</b> Trade the seven default buckets instead of bonds, with the nesting constraint. Compare price paths to the bond version with identical agents.</li>
+      <li><b>Size LLM forecasts with the proper bet.</b> Let LLM agents report \(\hat p\), trade \(s_G\), and compare against the CARA solver agents. This tests forecasting and sizing separately.</li>
+      <li><b>Horizon.</b> Vary time to resolution and capital cost; check whether you recover the Prophet Arena shape.</li>
+      <li><b>Calibrate.</b> Fit rows 3, 4 and 6 of the behaviour table to TRACE price paths around rating events.</li>
+    </ol>
+  </div>
+</section>
+</div>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+// Binary-contract market simulator: continuous double auction (CDA) or LMSR market maker.
+// One contract pays 1 if the event happens (e.g. "issuer defaults before T").
+(function (root) {
+  function rng(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function gauss(r) {
+    let u = 0, v = 0;
+    while (u === 0) u = r();
+    while (v === 0) v = r();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const logit = (p) => { p = clamp(p, 1e-4, 1 - 1e-4); return Math.log(p / (1 - p)); };
+  const sig = (z) => 1 / (1 + Math.exp(-z));
+  const CAP = 3; // position limit in contracts (budget proxy)
+
+  // Prelec-style probability weighting used by the prospect-theory agent
+  function wgt(p, g) { const a = Math.pow(p, g), b = Math.pow(1 - p, g); return a / Math.pow(a + b, 1 / g); }
+
+  // Target YES position for belief p at execution price q.
+  // lam: risk aversion; W: wealth (only Kelly uses it).
+  function demand(model, p, q, lam, W) {
+    p = clamp(p, 0.005, 0.995); q = clamp(q, 0.005, 0.995);
+    let x;
+    switch (model) {
+      case "meanvar": // E[w] - (lam/2) Var[w]; belief variance p(1-p)
+        x = (p - q) / (lam * Math.max(p * (1 - p), 0.02)); break;
+      case "cara": // exact CARA = log-score proper bet scaled by 1/lam
+        x = (logit(p) - logit(q)) / lam; break;
+      case "kelly": // fractional Kelly, fraction 1/lam, wealth W
+        x = (1 / lam) * W * (p - q) / (q * (1 - q)); break;
+      case "brier": // proper bet for the quadratic score, stake 1/lam
+        x = (4 * (p - q)) / lam; break;
+      case "prospect": { // CARA on decision weights + loss aversion 2.25
+        const k = 2.25, g = 0.65, wp = wgt(p, g), wn = wgt(1 - p, g);
+        const buy = (Math.log(wp * (1 - q)) - Math.log(k * wn * q)) / lam;
+        const sell = (Math.log(wn * q) - Math.log(k * wp * (1 - q))) / lam;
+        x = buy > 0 ? buy : sell > 0 ? -sell : 0; break;
+      }
+      case "rn": // risk-neutral with a position cap
+        x = p > q ? CAP : p < q ? -CAP : 0; break;
+      default: x = 0;
+    }
+    return clamp(x, -CAP, CAP);
+  }
+
+  const DEFAULTS = {
+    seed: 7, N: 80, steps: 600, shockAt: 120, p0: 0.2, p1: 0.45,
+    mech: "cda",         // "cda" | "lmsr"
+    model: "cara",       // demand model for belief traders
+    lam: 1.0,            // risk aversion
+    tol: 0.0,            // tolerance band: act only if |belief - price| > tol
+    attention: 0.03,     // per-step chance an informed trader reads the news
+    kappa: 1.0,          // belief update speed toward the signal (1 = Bayesian jump)
+    priceW: 0.5,         // weight on the market price in own belief (learning from price)
+    informed: 0.6,       // share of traders who ever receive the news
+    noise: 0.15,         // share of liquidity/hedging traders
+    trend: 0.0,          // share of trend-chasers
+    sigNoise: 0.5,       // signal noise (logit units)
+    horizon: 0,          // extra steps from end of window to resolution
+    r: 0.0,              // capital cost per 100 steps locked (fraction)
+    arrivals: 3,         // traders arriving per step
+    b: 4,                // LMSR liquidity
+    meetings: 2,         // peer-to-peer: pairs meeting per step (random pairs)
+    matching: "random",  // "random": `meetings` random pairs per step; "perfect": everyone meets once per step (the slides' protocol)
+    gossip: 0,           // peer-to-peer: chance two traders who meet share what they know
+    trace: false,        // record per-step meetings, fills, beliefs and positions (for the trader-circle view)
+  };
+
+  function simulate(opts) {
+    const c = Object.assign({}, DEFAULTS, opts || {});
+    const R = rng(c.seed);
+    const N = c.N;
+    const ag = [];
+    for (let i = 0; i < N; i++) {
+      const u = R();
+      let kind = "belief";
+      if (u < c.noise) kind = "noise";
+      else if (u < c.noise + c.trend) kind = "trend";
+      const bias = gauss(R) * 0.25;
+      ag.push({
+        id: i, kind, bias,
+        informed: R() < c.informed,
+        learnedAt: -1,
+        prior: logit(c.p0) + bias,
+        sigT: logit(c.p1) + gauss(R) * c.sigNoise,
+        L: logit(c.p0) + bias,
+        x: 0, cash: 0, W: 1,
+        markup: 0.01 + R() * 0.04,
+        lam: c.lam * (0.5 + R()),
+        seen: c.p0, // last price this trader observed
+      });
+    }
+    let bids = [], asks = [];
+    let last = c.p0, Q = c.b * logit(c.p0); // LMSR state: net YES shares
+    const price = [], value = [], vol = [], spread = [], lastTrade = [];
+    const T = c.steps, Tres = T + c.horizon;
+
+    // optional trace for the trader-circle view: per step, meetings, fills and order-book arrivals
+    const TR = c.trace ? { steps: [], bel: [], pos: [] } : null;
+    let ST = null;
+    function fill(buyer, seller, px, q) {
+      buyer.x += q; buyer.cash -= px * q;
+      seller.x -= q; seller.cash += px * q;
+      last = px; vTick += q;
+      if (ST && !p2p) ST.f.push([buyer.id, seller.id, q, px]);
+    }
+    let vTick = 0, ema = c.p0;
+    const mm = { x: 0, cash: 0 };
+    const p2p = c.mech === "p2p" || c.mech === "p2p_tape";
+    function beliefOf(a, q0, past) {
+      if (a.kind === "trend") return clamp(q0 + 1.5 * (q0 - past), 0.01, 0.99);
+      const w = a.learnedAt >= 0 ? 0 : c.priceW;
+      return sig((1 - w) * a.L + w * logit(q0));
+    }
+    function demandFn(a, pb, wedge) {
+      const model = a.kind === "trend" ? "meanvar" : c.model;
+      const effBuy = (q) => clamp(q * (1 + wedge), 0.001, 0.999);
+      const effSell = (q) => clamp(q - (1 - q) * wedge, 0.001, 0.999);
+      return (q, side) => demand(model, pb, side > 0 ? effBuy(q) : effSell(q), a.lam, a.W);
+    }
+    function solveQ(f) { // f decreasing in q; returns root or null if none inside (0,1)
+      let lo = 0.002, hi = 0.998;
+      if (f(lo) < 0 || f(hi) > 0) return null;
+      for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (f(m) > 0) lo = m; else hi = m; }
+      return (lo + hi) / 2;
+    }
+    function bilateral(i, j, t, wedge, past) { // one peer-to-peer meeting
+      const rec = ST ? [i.id, j.id, 0, 0, 0] : null; // [i, j, size, price, news passed]
+      if (rec) ST.m.push(rec);
+      if (c.gossip > 0 && i.kind === "belief" && j.kind === "belief" && R() < c.gossip) {
+        // information percolation: traders who meet share what they know (Duffie-Malamud-Manso)
+        const ki = i.learnedAt >= 0, kj = j.learnedAt >= 0;
+        if (ki && kj) { const m = (i.sigT + j.sigT) / 2; i.sigT = m; j.sigT = m; }
+        else if (ki) { j.learnedAt = t; j.sigT = i.sigT; if (rec) rec[4] = 1; }
+        else if (kj) { i.learnedAt = t; i.sigT = j.sigT; if (rec) rec[4] = 1; }
+      }
+      const ref = (a) => (c.mech === "p2p_tape" ? last : a.seen);
+      if (i.kind === "noise" && j.kind === "noise") return;
+      if (j.kind === "noise") { const tmp = i; i = j; j = tmp; }
+      let q, size, buyer, seller;
+      if (i.kind === "noise") { // i needs to trade; j quotes from its demand curve
+        const side = R() < 0.5 ? 1 : -1, u = 0.3 + 0.7 * R();
+        const pj = beliefOf(j, ref(j), past), Xj = demandFn(j, pj, wedge);
+        q = solveQ((qq) => Xj(qq, -side) - j.x + side * u);
+        if (q == null) return;
+        size = u; [buyer, seller] = side > 0 ? [i, j] : [j, i];
+      } else {
+        const pi = beliefOf(i, ref(i), past), pj = beliefOf(j, ref(j), past);
+        if (Math.abs(pi - pj) <= 2 * c.tol) return;
+        const [hiA, loA, ph, pl] = pi > pj ? [i, j, pi, pj] : [j, i, pj, pi];
+        if (c.model === "kelly") { hiA.W = Math.max(0.05, 1 + hiA.cash + hiA.x * ref(hiA)); loA.W = Math.max(0.05, 1 + loA.cash + loA.x * ref(loA)); }
+        const Xh = demandFn(hiA, ph, wedge), Xl = demandFn(loA, pl, wedge);
+        q = solveQ((qq) => Xh(qq, 1) - hiA.x + Xl(qq, -1) - loA.x);
+        if (q == null) return;
+        size = Xh(q, 1) - hiA.x;
+        if (size <= 1e-4) return;
+        buyer = hiA; seller = loA;
+      }
+      fill(buyer, seller, q, size);
+      if (rec) { rec[2] = size; rec[3] = q; }
+      buyer.seen = q; seller.seen = q;
+      ema += 0.15 * (q - ema);
+    }
+
+    function lmsrPrice() { return sig(Q / c.b); }
+    function lmsrTrade(a, dq) { // dq>0 buy YES from AMM
+      const before = c.b * Math.log(1 + Math.exp(Q / c.b));
+      Q += dq;
+      const after = c.b * Math.log(1 + Math.exp(Q / c.b));
+      const cost = after - before; // price paid for dq YES (net of the NO leg)
+      a.x += dq; a.cash -= cost; mm.x -= dq; mm.cash += cost;
+      if (ST) ST.f.push(dq > 0 ? [a.id, -1, dq, cost / dq] : [-1, a.id, -dq, cost / dq]);
+      last = lmsrPrice(); vTick += Math.abs(dq);
+    }
+
+    for (let t = 0; t < T; t++) {
+      vTick = 0;
+      if (TR) { ST = { m: [], f: [], a: [] }; TR.steps.push(ST); }
+      const v = t < c.shockAt ? c.p0 : c.p1;
+      const rem = (Tres - t) / 100;
+      const wedge = c.r * rem;
+      const refPrice = c.mech === "lmsr" ? lmsrPrice() : last;
+      const past = price.length > 20 ? price[price.length - 20] : refPrice;
+
+      // belief dynamics
+      for (const a of ag) {
+        if (a.kind !== "belief") continue;
+        if (t >= c.shockAt && a.informed && a.learnedAt < 0 && R() < c.attention) a.learnedAt = t;
+        const target = a.learnedAt >= 0 ? a.sigT : a.prior;
+        a.L += c.kappa * (target - a.L);
+      }
+      // expire stale orders
+      bids = bids.filter((o) => o.exp > t && o.q > 1e-9);
+      asks = asks.filter((o) => o.exp > t && o.q > 1e-9);
+
+      if (p2p && c.matching === "perfect") {
+        const idx = ag.map((_, k) => k);
+        for (let k = idx.length - 1; k > 0; k--) { const r = Math.floor(R() * (k + 1)); const tmp = idx[k]; idx[k] = idx[r]; idx[r] = tmp; }
+        for (let k = 0; k + 1 < idx.length; k += 2) bilateral(ag[idx[k]], ag[idx[k + 1]], t, wedge, past);
+      } else if (p2p) {
+        for (let k = 0; k < c.meetings; k++) {
+          const i = Math.floor(R() * N); let j = Math.floor(R() * (N - 1)); if (j >= i) j++;
+          bilateral(ag[i], ag[j], t, wedge, past);
+        }
+      }
+      for (let k = 0; k < (p2p ? 0 : c.arrivals); k++) {
+        const a = ag[Math.floor(R() * N)];
+        if (ST) ST.a.push(a.id);
+        // cancel own resting orders (re-quote)
+        bids = bids.filter((o) => o.a !== a); asks = asks.filter((o) => o.a !== a);
+        const q0 = c.mech === "lmsr" ? lmsrPrice() : last;
+
+        if (a.kind === "noise") { // liquidity / hedging need: trade 0.3-1 unit at market
+          const side = R() < 0.5 ? 1 : -1, size = 0.3 + 0.7 * R();
+          if (c.mech === "lmsr") { if (Math.abs(a.x + side * size) <= CAP * 2) lmsrTrade(a, side * size); continue; }
+          let need = size;
+          const book = side > 0 ? asks : bids;
+          book.sort((x, y) => side > 0 ? x.p - y.p : y.p - x.p);
+          while (need > 1e-9 && book.length) {
+            const o = book[0], q = Math.min(need, o.q);
+            if (side > 0) fill(a, o.a, o.p, q); else fill(o.a, a, o.p, q);
+            o.q -= q; need -= q; if (o.q <= 1e-9) book.shift();
+          }
+          continue;
+        }
+
+        let pb;
+        if (a.kind === "trend") pb = clamp(q0 + 1.5 * (q0 - past), 0.01, 0.99);
+        else {
+          const w = a.learnedAt >= 0 ? 0 : c.priceW; // traders without the news lean on the price
+          pb = sig((1 - w) * a.L + w * logit(q0));
+        }
+        if (Math.abs(pb - q0) <= c.tol) continue; // inside tolerance band: no action
+        if (a.kind === "belief" && c.model === "kelly") a.W = Math.max(0.05, 1 + a.cash + a.x * q0);
+        const model = a.kind === "trend" ? "meanvar" : c.model;
+        const effBuy = (q) => clamp(q * (1 + wedge), 0.001, 0.999);
+        const effSell = (q) => clamp(q - (1 - q) * wedge, 0.001, 0.999);
+        const X = (q, side) => demand(model, pb, side > 0 ? effBuy(q) : effSell(q), a.lam, a.W);
+
+        if (c.mech === "lmsr") {
+          const step = 0.05;
+          for (let it = 0; it < 80; it++) {
+            const pr = lmsrPrice();
+            if (X(pr, 1) > a.x + step) lmsrTrade(a, step);
+            else if (X(pr, -1) < a.x - step) lmsrTrade(a, -step);
+            else break;
+          }
+          continue;
+        }
+        // CDA: take liquidity while the counter price is attractive
+        asks.sort((x, y) => x.p - y.p); bids.sort((x, y) => y.p - x.p);
+        let guard = 0;
+        while (asks.length && guard++ < 10) {
+          const o = asks[0], want = X(o.p, 1) - a.x;
+          if (want <= 1e-6) break;
+          const q = Math.min(want, o.q); fill(a, o.a, o.p, q); o.q -= q;
+          if (o.q <= 1e-9) asks.shift(); else break;
+        }
+        guard = 0;
+        while (bids.length && guard++ < 10) {
+          const o = bids[0], want = a.x - X(o.p, -1);
+          if (want <= 1e-6) break;
+          const q = Math.min(want, o.q); fill(o.a, a, o.p, q); o.q -= q;
+          if (o.q <= 1e-9) bids.shift(); else break;
+        }
+        // then make liquidity: quote around the inventory-dependent reservation prices
+        const resv = (side) => { // price at which the next 0.1 unit is just worth trading
+          let lo = 0.001, hi = 0.999;
+          for (let it = 0; it < 22; it++) {
+            const m = (lo + hi) / 2, ex = side > 0 ? X(m, 1) - a.x : a.x - X(m, -1);
+            if ((ex > 0.1) === (side > 0)) lo = m; else hi = m;
+          }
+          return (lo + hi) / 2;
+        };
+        const bp = clamp(resv(1) - a.markup, 0.01, 0.99), ap = clamp(resv(-1) + a.markup, 0.01, 0.99);
+        const bq = X(bp, 1) - a.x, aq = a.x - X(ap, -1);
+        const life = 15 + Math.floor(R() * 30);
+        if (bq > 1e-3 && (!asks.length || bp < asks[0].p)) bids.push({ a, p: bp, q: bq, exp: t + life });
+        if (aq > 1e-3 && (!bids.length || ap > bids[0].p)) asks.push({ a, p: ap, q: aq, exp: t + life });
+      }
+      asks.sort((x, y) => x.p - y.p); bids.sort((x, y) => y.p - x.p);
+      let pr = c.mech === "lmsr" ? lmsrPrice() : p2p ? ema : last;
+      if (!p2p && c.mech !== "lmsr" && bids.length && asks.length && asks[0].p - bids[0].p < 0.25) pr = (asks[0].p + bids[0].p) / 2;
+      price.push(pr); lastTrade.push(last); value.push(v); vol.push(vTick);
+      if (TR) {
+        const b = new Float32Array(N), x = new Float32Array(N);
+        for (let k = 0; k < N; k++) { b[k] = ag[k].kind === "belief" ? sig(ag[k].L) : NaN; x[k] = ag[k].x; }
+        TR.bel.push(b); TR.pos.push(x);
+      }
+      spread.push(c.mech === "lmsr" || p2p ? 0 : bids.length && asks.length ? asks[0].p - bids[0].p : NaN);
+    }
+
+    // metrics
+    const pre = mean(price.slice(Math.max(0, c.shockAt - 40), c.shockAt));
+    const absorb = price.map((p, t) => (t < c.shockAt ? 0 : (p - pre) / (c.p1 - pre)));
+    const smooth = absorb.map((_, t) => mean(absorb.slice(Math.max(c.shockAt, t - 9), t + 1)));
+    const firstAt = (thr) => { for (let t = c.shockAt; t < T; t++) if (smooth[t] >= thr) return t - c.shockAt; return null; };
+    const finalGap = mean(price.slice(T - 50)) - c.p1;
+    const preGap = mean(price.slice(Math.max(0, c.shockAt - 40), c.shockAt)) - c.p0;
+    const agents = ag.map((a) => ({ kind: a.kind, informed: a.informed, learnedAt: a.learnedAt,
+      bias: a.bias, lam: a.lam, x: a.x, cash: a.cash, epnl: a.cash + a.x * c.p1 }));
+    return { cfg: c, price, lastTrade, value, vol, spread, absorb: smooth, pre,
+      t50: firstAt(0.5), t90: firstAt(0.9), finalGap, preGap,
+      volume: vol.reduce((s, v) => s + v, 0), agents, mm, trace: TR };
+  }
+  function mean(a) { return a.length ? a.reduce((s, v) => s + v, 0) / a.length : NaN; }
+
+  const api = { simulate, demand, DEFAULTS, logit, sig, wgt, rng };
+  if (typeof module !== "undefined") module.exports = api; else root.MarketSim = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+const PRE = {"models":{"cda":{"meanvar":{"price":[0.193,0.205,0.2,0.204,0.194,0.189,0.198,0.198,0.189,0.193,0.197,0.191,0.197,0.197,0.198,0.199,0.192,0.194,0.195,0.192,0.199,0.204,0.197,0.196,0.197,0.203,0.198,0.205,0.201,0.202,0.201,0.206,0.214,0.211,0.222,0.243,0.256,0.284,0.341,0.306,0.302,0.329,0.335,0.345,0.339,0.361,0.338,0.346,0.343,0.35,0.37,0.355,0.367,0.353,0.369,0.372,0.365,0.371,0.365,0.369,0.365,0.37,0.37,0.373,0.369,0.37,0.37,0.366,0.376,0.371,0.381,0.382,0.375,0.373,0.381,0.377,0.377,0.379,0.374,0.376,0.373,0.373,0.378,0.369,0.373,0.38,0.374,0.372,0.369,0.37,0.362,0.372,0.374,0.377,0.378,0.375,0.375,0.369,0.368,0.368,0.368,0.372,0.371,0.369,0.37,0.377,0.377,0.378,0.372,0.375,0.378,0.375,0.38,0.375,0.372,0.364,0.372,0.37,0.37,0.371,0.369,0.366,0.365,0.366,0.371,0.367,0.372,0.366,0.368,0.37,0.369,0.363,0.363,0.364,0.37,0.372,0.369,0.365,0.365,0.365,0.367,0.371,0.37,0.371,0.364,0.37,0.368,0.367,0.368,0.366],"mae":0.094,"pre":0.2,"t50":51,"t50n":8,"final":-0.083,"vol":228},"cara":{"price":[0.194,0.206,0.202,0.207,0.195,0.191,0.201,0.199,0.192,0.195,0.197,0.192,0.199,0.2,0.201,0.205,0.197,0.199,0.202,0.195,0.201,0.206,0.202,0.202,0.205,0.204,0.199,0.202,0.198,0.203,0.204,0.208,0.216,0.218,0.227,0.258,0.271,0.304,0.34,0.311,0.314,0.335,0.349,0.352,0.348,0.37,0.35,0.358,0.354,0.361,0.377,0.369,0.375,0.365,0.379,0.377,0.38,0.377,0.376,0.379,0.374,0.376,0.376,0.374,0.375,0.374,0.374,0.371,0.382,0.38,0.388,0.384,0.376,0.379,0.382,0.385,0.382,0.383,0.378,0.382,0.386,0.377,0.379,0.384,0.38,0.384,0.381,0.379,0.376,0.375,0.374,0.38,0.385,0.377,0.38,0.381,0.378,0.378,0.374,0.372,0.374,0.377,0.378,0.378,0.375,0.385,0.381,0.383,0.38,0.385,0.387,0.383,0.383,0.377,0.377,0.378,0.378,0.386,0.38,0.381,0.379,0.376,0.371,0.374,0.377,0.373,0.377,0.372,0.372,0.377,0.375,0.371,0.369,0.375,0.371,0.374,0.378,0.372,0.371,0.369,0.373,0.381,0.375,0.378,0.372,0.378,0.38,0.373,0.375,0.372],"mae":0.088,"pre":0.202,"t50":47,"t50n":8,"final":-0.075,"vol":224},"kelly":{"price":[0.196,0.21,0.205,0.209,0.199,0.195,0.204,0.202,0.192,0.198,0.201,0.197,0.203,0.201,0.201,0.204,0.196,0.203,0.204,0.199,0.206,0.211,0.206,0.205,0.208,0.206,0.203,0.21,0.208,0.207,0.209,0.217,0.224,0.227,0.24,0.266,0.277,0.326,0.358,0.327,0.332,0.349,0.364,0.37,0.364,0.389,0.365,0.369,0.368,0.377,0.388,0.381,0.383,0.379,0.396,0.391,0.387,0.396,0.388,0.392,0.387,0.392,0.391,0.392,0.397,0.393,0.388,0.391,0.405,0.396,0.398,0.4,0.398,0.395,0.4,0.397,0.394,0.401,0.399,0.397,0.392,0.388,0.392,0.387,0.394,0.398,0.394,0.385,0.39,0.388,0.383,0.396,0.396,0.393,0.396,0.397,0.4,0.397,0.388,0.387,0.39,0.393,0.393,0.394,0.392,0.397,0.393,0.388,0.394,0.396,0.399,0.392,0.399,0.394,0.391,0.39,0.391,0.396,0.39,0.393,0.395,0.386,0.385,0.388,0.39,0.39,0.389,0.394,0.387,0.387,0.39,0.388,0.388,0.389,0.39,0.391,0.392,0.384,0.384,0.383,0.391,0.391,0.39,0.39,0.388,0.393,0.39,0.388,0.388,0.386],"mae":0.077,"pre":0.206,"t50":42,"t50n":8,"final":-0.062,"vol":224},"brier":{"price":[0.194,0.211,0.205,0.207,0.195,0.195,0.203,0.203,0.192,0.193,0.202,0.194,0.204,0.202,0.206,0.205,0.196,0.201,0.195,0.192,0.204,0.204,0.195,0.2,0.205,0.207,0.202,0.208,0.208,0.209,0.208,0.208,0.219,0.223,0.245,0.271,0.281,0.311,0.349,0.321,0.318,0.341,0.368,0.357,0.354,0.382,0.351,0.369,0.363,0.368,0.382,0.374,0.382,0.368,0.383,0.386,0.384,0.385,0.379,0.385,0.384,0.384,0.384,0.382,0.386,0.385,0.383,0.378,0.396,0.387,0.397,0.395,0.389,0.382,0.389,0.385,0.387,0.394,0.391,0.391,0.388,0.384,0.386,0.383,0.388,0.389,0.387,0.383,0.379,0.379,0.382,0.39,0.397,0.388,0.394,0.39,0.39,0.385,0.38,0.376,0.381,0.383,0.386,0.383,0.383,0.385,0.385,0.384,0.387,0.391,0.395,0.388,0.391,0.388,0.386,0.384,0.383,0.383,0.379,0.387,0.386,0.381,0.381,0.381,0.379,0.383,0.383,0.381,0.379,0.385,0.381,0.376,0.38,0.384,0.385,0.384,0.382,0.38,0.377,0.376,0.38,0.391,0.387,0.383,0.378,0.384,0.382,0.379,0.383,0.38],"mae":0.082,"pre":0.204,"t50":44,"t50n":8,"final":-0.068,"vol":214},"prospect":{"price":[0.191,0.377,0.31,0.337,0.309,0.354,0.347,0.385,0.381,0.349,0.341,0.42,0.362,0.416,0.284,0.437,0.341,0.387,0.357,0.311,0.363,0.479,0.342,0.367,0.358,0.49,0.498,0.388,0.451,0.424,0.46,0.509,0.408,0.393,0.467,0.41,0.302,0.424,0.425,0.416,0.502,0.454,0.407,0.448,0.484,0.406,0.438,0.323,0.432,0.483,0.403,0.334,0.48,0.452,0.456,0.487,0.487,0.509,0.441,0.471,0.471,0.426,0.398,0.539,0.486,0.451,0.419,0.485,0.527,0.5,0.502,0.507,0.5,0.507,0.502,0.541,0.522,0.462,0.495,0.525,0.388,0.442,0.475,0.478,0.517,0.4,0.443,0.457,0.486,0.487,0.415,0.499,0.464,0.417,0.454,0.412,0.413,0.44,0.412,0.415,0.421,0.425,0.452,0.459,0.484,0.465,0.486,0.454,0.477,0.487,0.518,0.487,0.552,0.463,0.455,0.476,0.445,0.453,0.405,0.404,0.415,0.436,0.46,0.478,0.438,0.478,0.444,0.503,0.484,0.439,0.454,0.447,0.433,0.437,0.415,0.472,0.414,0.441,0.428,0.439,0.438,0.443,0.428,0.474,0.371,0.451,0.415,0.42,0.417,0.396],"mae":0.174,"pre":0.397,"t50":10,"t50n":8,"final":-0.021,"vol":233},"rn":{"price":[0.203,0.203,0.203,0.202,0.201,0.196,0.203,0.203,0.201,0.199,0.199,0.199,0.198,0.201,0.201,0.199,0.197,0.199,0.2,0.197,0.198,0.202,0.202,0.201,0.202,0.202,0.202,0.202,0.202,0.203,0.201,0.201,0.202,0.206,0.209,0.21,0.216,0.22,0.224,0.225,0.228,0.232,0.237,0.251,0.253,0.263,0.277,0.282,0.288,0.299,0.301,0.309,0.304,0.311,0.318,0.324,0.339,0.331,0.33,0.324,0.323,0.321,0.32,0.319,0.321,0.33,0.322,0.322,0.339,0.337,0.326,0.326,0.321,0.33,0.335,0.327,0.333,0.339,0.338,0.337,0.33,0.339,0.344,0.339,0.343,0.343,0.342,0.339,0.34,0.339,0.335,0.335,0.338,0.323,0.327,0.328,0.335,0.335,0.336,0.341,0.34,0.336,0.338,0.334,0.335,0.336,0.336,0.333,0.337,0.337,0.338,0.333,0.334,0.336,0.336,0.336,0.339,0.335,0.333,0.327,0.326,0.324,0.324,0.323,0.326,0.322,0.329,0.33,0.332,0.329,0.331,0.33,0.328,0.321,0.322,0.32,0.326,0.325,0.324,0.324,0.323,0.323,0.32,0.325,0.33,0.333,0.33,0.328,0.332,0.332],"mae":0.136,"pre":0.201,"t50":127,"t50n":7,"final":-0.123,"vol":461}},"lmsr":{"meanvar":{"price":[0.203,0.202,0.209,0.208,0.204,0.216,0.195,0.191,0.201,0.189,0.206,0.201,0.199,0.196,0.204,0.208,0.204,0.189,0.204,0.215,0.215,0.182,0.199,0.2,0.196,0.199,0.185,0.198,0.198,0.204,0.206,0.22,0.216,0.251,0.246,0.263,0.281,0.291,0.295,0.308,0.323,0.327,0.328,0.339,0.346,0.368,0.343,0.34,0.364,0.355,0.353,0.358,0.365,0.356,0.342,0.361,0.371,0.361,0.362,0.361,0.366,0.346,0.367,0.368,0.389,0.366,0.389,0.354,0.352,0.355,0.336,0.369,0.351,0.329,0.344,0.357,0.351,0.368,0.371,0.35,0.372,0.369,0.363,0.382,0.366,0.367,0.363,0.374,0.362,0.356,0.39,0.356,0.373,0.368,0.364,0.357,0.355,0.349,0.349,0.35,0.358,0.362,0.361,0.369,0.373,0.358,0.369,0.364,0.37,0.372,0.372,0.378,0.344,0.359,0.366,0.364,0.354,0.357,0.368,0.372,0.371,0.348,0.362,0.381,0.365,0.364,0.374,0.388,0.344,0.348,0.349,0.363,0.35,0.357,0.352,0.354,0.35,0.352,0.348,0.363,0.35,0.361,0.349,0.348,0.344,0.352,0.341,0.353,0.348,0.346],"mae":0.101,"pre":0.197,"t50":47,"t50n":8,"final":-0.101,"vol":294},"cara":{"price":[0.203,0.204,0.21,0.209,0.204,0.218,0.197,0.193,0.204,0.191,0.208,0.203,0.201,0.198,0.205,0.21,0.206,0.19,0.205,0.217,0.217,0.185,0.201,0.203,0.198,0.202,0.187,0.2,0.199,0.205,0.208,0.223,0.219,0.256,0.251,0.269,0.288,0.297,0.302,0.312,0.326,0.332,0.333,0.342,0.351,0.37,0.348,0.345,0.367,0.359,0.357,0.363,0.369,0.359,0.344,0.364,0.374,0.366,0.364,0.367,0.371,0.353,0.373,0.376,0.397,0.369,0.394,0.358,0.358,0.362,0.343,0.374,0.355,0.334,0.35,0.362,0.357,0.372,0.376,0.354,0.379,0.374,0.369,0.388,0.37,0.371,0.368,0.378,0.368,0.362,0.395,0.36,0.375,0.373,0.369,0.363,0.36,0.354,0.353,0.355,0.362,0.367,0.363,0.373,0.378,0.363,0.372,0.367,0.376,0.376,0.378,0.383,0.35,0.363,0.37,0.367,0.358,0.363,0.375,0.378,0.377,0.353,0.367,0.385,0.37,0.369,0.378,0.393,0.347,0.351,0.355,0.369,0.355,0.364,0.355,0.358,0.353,0.356,0.353,0.368,0.356,0.367,0.353,0.353,0.349,0.357,0.347,0.356,0.353,0.353],"mae":0.096,"pre":0.199,"t50":47,"t50n":8,"final":-0.096,"vol":291},"kelly":{"price":[0.203,0.204,0.211,0.21,0.206,0.22,0.201,0.196,0.207,0.193,0.209,0.205,0.202,0.199,0.208,0.212,0.208,0.191,0.208,0.219,0.219,0.188,0.203,0.204,0.2,0.203,0.19,0.203,0.202,0.207,0.209,0.224,0.223,0.264,0.259,0.279,0.297,0.308,0.313,0.321,0.336,0.343,0.341,0.355,0.362,0.382,0.361,0.354,0.375,0.369,0.366,0.375,0.381,0.368,0.356,0.376,0.385,0.377,0.375,0.379,0.381,0.362,0.384,0.384,0.407,0.383,0.402,0.368,0.37,0.373,0.353,0.385,0.369,0.345,0.364,0.372,0.368,0.384,0.387,0.368,0.391,0.387,0.384,0.4,0.385,0.384,0.381,0.389,0.379,0.373,0.406,0.372,0.391,0.385,0.379,0.375,0.371,0.365,0.365,0.369,0.375,0.379,0.376,0.384,0.392,0.376,0.384,0.379,0.389,0.389,0.392,0.396,0.362,0.375,0.383,0.379,0.369,0.376,0.387,0.389,0.389,0.365,0.379,0.399,0.382,0.38,0.392,0.405,0.361,0.363,0.367,0.38,0.366,0.374,0.367,0.37,0.368,0.37,0.365,0.381,0.368,0.379,0.367,0.366,0.363,0.37,0.36,0.369,0.368,0.366],"mae":0.085,"pre":0.201,"t50":35,"t50n":8,"final":-0.083,"vol":290},"brier":{"price":[0.204,0.206,0.211,0.213,0.208,0.222,0.201,0.193,0.199,0.188,0.204,0.202,0.2,0.195,0.203,0.21,0.207,0.191,0.204,0.218,0.22,0.183,0.199,0.201,0.198,0.203,0.188,0.199,0.197,0.203,0.207,0.224,0.222,0.257,0.256,0.272,0.291,0.305,0.309,0.318,0.332,0.338,0.338,0.351,0.356,0.376,0.355,0.352,0.374,0.363,0.363,0.368,0.376,0.365,0.352,0.369,0.38,0.373,0.372,0.375,0.378,0.36,0.38,0.381,0.402,0.377,0.399,0.364,0.364,0.367,0.349,0.38,0.361,0.338,0.356,0.367,0.361,0.378,0.383,0.362,0.385,0.381,0.375,0.394,0.378,0.377,0.373,0.385,0.374,0.369,0.4,0.367,0.384,0.38,0.374,0.369,0.366,0.359,0.359,0.361,0.369,0.372,0.369,0.379,0.385,0.37,0.378,0.374,0.382,0.384,0.385,0.391,0.357,0.368,0.375,0.374,0.365,0.369,0.381,0.383,0.383,0.358,0.371,0.391,0.373,0.375,0.387,0.401,0.355,0.357,0.361,0.375,0.358,0.368,0.362,0.365,0.36,0.364,0.359,0.374,0.361,0.371,0.361,0.36,0.354,0.364,0.353,0.363,0.358,0.356],"mae":0.09,"pre":0.198,"t50":36,"t50n":8,"final":-0.09,"vol":279},"prospect":{"price":[0.205,0.212,0.221,0.233,0.237,0.257,0.247,0.248,0.262,0.253,0.265,0.265,0.264,0.256,0.273,0.287,0.286,0.273,0.286,0.306,0.316,0.279,0.289,0.28,0.277,0.283,0.266,0.282,0.284,0.293,0.299,0.311,0.301,0.293,0.282,0.273,0.286,0.291,0.306,0.309,0.314,0.324,0.327,0.361,0.354,0.359,0.352,0.342,0.353,0.339,0.332,0.328,0.333,0.325,0.314,0.326,0.352,0.358,0.356,0.364,0.382,0.36,0.365,0.373,0.406,0.383,0.401,0.361,0.347,0.333,0.306,0.335,0.335,0.295,0.31,0.315,0.307,0.345,0.37,0.341,0.378,0.389,0.393,0.416,0.413,0.404,0.402,0.41,0.413,0.399,0.425,0.393,0.394,0.396,0.383,0.378,0.37,0.35,0.339,0.344,0.348,0.348,0.344,0.346,0.358,0.36,0.375,0.363,0.374,0.369,0.375,0.394,0.363,0.385,0.393,0.382,0.379,0.383,0.391,0.408,0.4,0.362,0.375,0.405,0.4,0.392,0.399,0.423,0.382,0.365,0.35,0.371,0.352,0.355,0.338,0.346,0.346,0.344,0.348,0.368,0.384,0.388,0.377,0.369,0.343,0.347,0.342,0.348,0.346,0.346],"mae":0.119,"pre":0.284,"t50":58,"t50n":8,"final":-0.093,"vol":193},"rn":{"price":[0.202,0.201,0.22,0.197,0.203,0.214,0.21,0.196,0.21,0.199,0.209,0.211,0.203,0.201,0.211,0.2,0.214,0.178,0.213,0.208,0.207,0.189,0.188,0.195,0.2,0.197,0.193,0.205,0.207,0.21,0.19,0.221,0.197,0.292,0.241,0.249,0.27,0.272,0.293,0.251,0.319,0.392,0.276,0.328,0.31,0.358,0.365,0.303,0.352,0.317,0.341,0.352,0.333,0.368,0.308,0.341,0.33,0.347,0.378,0.323,0.363,0.347,0.333,0.344,0.4,0.346,0.369,0.384,0.348,0.345,0.3,0.379,0.351,0.316,0.313,0.338,0.355,0.342,0.37,0.354,0.335,0.328,0.344,0.372,0.327,0.308,0.316,0.321,0.317,0.303,0.325,0.334,0.326,0.318,0.327,0.313,0.314,0.304,0.323,0.304,0.302,0.297,0.297,0.339,0.34,0.328,0.33,0.322,0.334,0.324,0.324,0.323,0.317,0.326,0.332,0.333,0.317,0.32,0.316,0.333,0.342,0.294,0.302,0.332,0.33,0.335,0.32,0.353,0.317,0.314,0.31,0.313,0.305,0.322,0.319,0.309,0.311,0.305,0.307,0.318,0.303,0.329,0.314,0.31,0.319,0.324,0.307,0.308,0.309,0.309],"mae":0.133,"pre":0.198,"t50":47,"t50n":8,"final":-0.138,"vol":2486}}},"h1":{"x":[0.005,0.01,0.02,0.05,0.1],"y":[0,0.05,0.1,0.2,0.3],"xl":"attention (chance per step to read the news)","yl":"tolerance band \u03c4","z":[[0.139,0.109,0.095,0.093,0.075],[0.144,0.112,0.088,0.087,0.084],[0.103,0.089,0.081,0.086,0.072],[0.077,0.072,0.071,0.066,0.069],[0.077,0.076,0.055,0.046,0.05]]},"h2":{"x":[0,0.15,0.3,0.5],"y":[0.3,1,3,10],"xl":"share of liquidity / noise traders","yl":"risk aversion \u03bb","z":[[0.105,0.104,0.103,0.108],[0.095,0.097,0.095,0.238],[0.094,0.118,0.178,0.383],[0.077,0.232,0.306,0.341]]},"h3":{"x":[0,250,500,1000,2000],"y":[0,0.005,0.01,0.02],"xl":"extra time to resolution after the window (steps)","yl":"capital cost r per 100 steps","z":[[-0.005,-0.005,-0.005,-0.005,-0.005],[0.015,0.02,0.029,0.04,0.06],[0.029,0.04,0.05,0.068,0.097],[0.051,0.068,0.083,0.111,0.161]]},"h4":{"x":[0.2,0.4,0.6,0.8,1],"y":[0,0.3,0.6,0.9],"xl":"share of traders who receive the news","yl":"weight on price when uninformed","z":[[-0.204,-0.168,-0.127,-0.061,-0.006],[-0.188,-0.146,-0.104,-0.044,-0.003],[-0.155,-0.107,-0.074,-0.024,-0.004],[-0.056,-0.042,-0.033,-0.006,-0.004]]},"learn":[{"lab":"0\u201325","m":0.145,"n":184},{"lab":"25\u201350","m":0.1,"n":79},{"lab":"50\u2013100","m":0.064,"n":52},{"lab":"100\u2013200","m":0.033,"n":12},{"lab":"200\u2013480","m":null,"n":0},{"lab":"never","m":-0.003,"n":228},{"lab":"noise","m":-0.444,"n":85}],"mech":[{"k":"cda","name":"Order book (CDA)","grp":"low","N":80,"active":3,"price":[0.195,0.207,0.204,0.206,0.199,0.19,0.199,0.198,0.19,0.195,0.199,0.195,0.202,0.198,0.198,0.201,0.199,0.2,0.199,0.197,0.201,0.208,0.206,0.203,0.205,0.202,0.2,0.203,0.201,0.203,0.201,0.205,0.213,0.218,0.227,0.249,0.26,0.292,0.32,0.303,0.326,0.337,0.346,0.336,0.343,0.358,0.344,0.349,0.349,0.353,0.376,0.362,0.369,0.361,0.368,0.373,0.374,0.369,0.371,0.371,0.363,0.373,0.373,0.371,0.371,0.367,0.367,0.371,0.376,0.374,0.382,0.375,0.371,0.373,0.374,0.378,0.377,0.379,0.377,0.38,0.382,0.376,0.375,0.379,0.377,0.378,0.375,0.373,0.372,0.371,0.368,0.374,0.38,0.376,0.376,0.378,0.377,0.372,0.368,0.369,0.372,0.376,0.374,0.375,0.373,0.38,0.381,0.378,0.377,0.375,0.378,0.378,0.376,0.376,0.376,0.377,0.375,0.381,0.378,0.377,0.375,0.37,0.37,0.37,0.374,0.373,0.373,0.372,0.371,0.374,0.374,0.374,0.371,0.375,0.376,0.373,0.375,0.371,0.372,0.37,0.371,0.376,0.376,0.378,0.378,0.38,0.381,0.374,0.377,0.377],"t50":48,"mae":0.091,"final":-0.074,"vol":230},{"k":"lmsr","name":"Market maker (LMSR)","grp":"low","N":80,"active":3,"price":[0.2,0.201,0.21,0.21,0.201,0.207,0.201,0.193,0.199,0.207,0.212,0.205,0.205,0.196,0.201,0.215,0.207,0.201,0.205,0.209,0.209,0.195,0.204,0.2,0.196,0.201,0.193,0.2,0.202,0.202,0.205,0.219,0.233,0.268,0.269,0.276,0.303,0.297,0.313,0.308,0.324,0.333,0.331,0.337,0.357,0.37,0.345,0.341,0.367,0.351,0.362,0.368,0.353,0.367,0.348,0.363,0.376,0.363,0.37,0.368,0.365,0.355,0.362,0.372,0.393,0.372,0.384,0.369,0.361,0.365,0.346,0.358,0.35,0.347,0.347,0.355,0.358,0.372,0.37,0.354,0.366,0.361,0.367,0.378,0.363,0.367,0.364,0.383,0.375,0.366,0.383,0.363,0.368,0.367,0.361,0.359,0.353,0.352,0.363,0.363,0.366,0.356,0.367,0.37,0.366,0.362,0.369,0.375,0.367,0.378,0.373,0.377,0.354,0.365,0.37,0.359,0.353,0.347,0.362,0.363,0.367,0.356,0.356,0.376,0.371,0.367,0.374,0.375,0.354,0.356,0.357,0.367,0.351,0.358,0.356,0.361,0.356,0.36,0.357,0.369,0.358,0.366,0.355,0.355,0.35,0.358,0.354,0.36,0.35,0.351],"t50":48,"mae":0.097,"final":-0.093,"vol":296},{"k":"p2p","name":"Peer-to-peer, private prices","grp":"low","N":80,"active":4,"price":[0.204,0.2,0.205,0.196,0.213,0.205,0.207,0.204,0.223,0.213,0.212,0.214,0.217,0.216,0.209,0.229,0.225,0.228,0.21,0.218,0.21,0.2,0.21,0.229,0.229,0.216,0.227,0.211,0.224,0.225,0.244,0.259,0.265,0.265,0.271,0.274,0.266,0.305,0.295,0.322,0.321,0.325,0.352,0.344,0.337,0.333,0.35,0.347,0.358,0.382,0.372,0.381,0.362,0.385,0.396,0.401,0.406,0.397,0.388,0.399,0.389,0.39,0.373,0.389,0.374,0.393,0.42,0.429,0.428,0.426,0.415,0.42,0.417,0.427,0.434,0.439,0.43,0.426,0.422,0.417,0.401,0.412,0.433,0.434,0.424,0.427,0.435,0.43,0.425,0.433,0.434,0.433,0.436,0.453,0.452,0.436,0.426,0.403,0.433,0.43,0.433,0.417,0.408,0.415,0.419,0.414,0.407,0.422,0.419,0.429,0.433,0.435,0.44,0.438,0.436,0.439,0.444,0.444,0.455,0.442,0.434,0.428,0.418,0.41,0.411,0.429,0.431,0.408,0.409,0.408,0.415,0.434,0.418,0.416,0.426,0.423,0.413,0.419,0.445,0.459,0.434,0.458,0.456,0.449,0.45,0.435,0.432,0.431,0.418,0.435],"t50":44,"mae":0.067,"final":-0.008,"vol":373},{"k":"p2p_tape","name":"Peer-to-peer + public tape","grp":"low","N":80,"active":4,"price":[0.206,0.196,0.209,0.193,0.221,0.21,0.205,0.199,0.215,0.215,0.208,0.223,0.24,0.243,0.224,0.241,0.242,0.25,0.229,0.231,0.228,0.221,0.211,0.237,0.239,0.228,0.226,0.213,0.232,0.236,0.256,0.287,0.299,0.299,0.322,0.325,0.312,0.352,0.346,0.363,0.361,0.363,0.378,0.394,0.394,0.379,0.378,0.381,0.391,0.4,0.399,0.383,0.38,0.386,0.372,0.388,0.398,0.385,0.382,0.377,0.388,0.382,0.373,0.383,0.378,0.383,0.406,0.406,0.403,0.409,0.41,0.396,0.386,0.404,0.407,0.416,0.408,0.399,0.383,0.401,0.397,0.405,0.397,0.412,0.408,0.415,0.407,0.408,0.406,0.428,0.42,0.405,0.403,0.412,0.426,0.416,0.404,0.385,0.409,0.406,0.403,0.404,0.403,0.393,0.384,0.371,0.37,0.366,0.383,0.388,0.402,0.396,0.401,0.404,0.401,0.408,0.399,0.401,0.408,0.41,0.407,0.403,0.395,0.379,0.39,0.421,0.407,0.375,0.378,0.366,0.393,0.413,0.413,0.374,0.365,0.378,0.376,0.389,0.411,0.435,0.416,0.432,0.427,0.406,0.422,0.415,0.406,0.413,0.392,0.398],"t50":26,"mae":0.074,"final":-0.036,"vol":298},{"k":"p2p_gossip","name":"Peer-to-peer + traders share news (30%)","grp":"low","N":80,"active":4,"price":[0.203,0.205,0.212,0.214,0.209,0.21,0.214,0.217,0.222,0.226,0.223,0.225,0.228,0.227,0.212,0.212,0.215,0.221,0.216,0.216,0.214,0.213,0.215,0.222,0.229,0.218,0.215,0.212,0.227,0.205,0.207,0.237,0.226,0.277,0.27,0.272,0.296,0.294,0.301,0.326,0.314,0.321,0.326,0.337,0.341,0.362,0.364,0.358,0.374,0.396,0.398,0.405,0.397,0.398,0.397,0.385,0.4,0.395,0.401,0.404,0.421,0.433,0.428,0.436,0.44,0.43,0.437,0.443,0.437,0.434,0.447,0.463,0.449,0.464,0.468,0.455,0.458,0.434,0.436,0.423,0.429,0.429,0.434,0.439,0.426,0.43,0.453,0.447,0.444,0.441,0.429,0.463,0.458,0.458,0.474,0.458,0.463,0.489,0.462,0.466,0.466,0.475,0.478,0.481,0.48,0.481,0.455,0.441,0.447,0.454,0.463,0.479,0.489,0.487,0.482,0.447,0.444,0.432,0.46,0.442,0.437,0.446,0.433,0.448,0.456,0.448,0.433,0.428,0.438,0.46,0.447,0.462,0.442,0.436,0.43,0.437,0.438,0.445,0.474,0.453,0.451,0.449,0.45,0.452,0.443,0.459,0.452,0.445,0.46,0.451],"t50":40,"mae":0.065,"final":0,"vol":374},{"k":"slides","name":"Your slides' protocol: 90 traders, everyone meets each step","grp":"high","N":90,"active":90,"price":[0.203,0.217,0.207,0.216,0.223,0.207,0.226,0.232,0.224,0.25,0.244,0.272,0.237,0.248,0.253,0.261,0.234,0.239,0.249,0.256,0.246,0.246,0.257,0.25,0.258,0.261,0.26,0.234,0.258,0.248,0.278,0.267,0.283,0.307,0.321,0.369,0.383,0.398,0.401,0.4,0.413,0.41,0.438,0.438,0.465,0.455,0.472,0.496,0.466,0.484,0.505,0.493,0.474,0.475,0.482,0.493,0.471,0.498,0.5,0.503,0.489,0.5,0.495,0.493,0.482,0.486,0.49,0.505,0.519,0.514,0.528,0.482,0.51,0.469,0.473,0.483,0.528,0.483,0.488,0.514,0.509,0.495,0.499,0.484,0.484,0.489,0.507,0.501,0.485,0.496,0.468,0.495,0.469,0.483,0.489,0.476,0.466,0.513,0.48,0.501,0.48,0.458,0.493,0.47,0.457,0.49,0.494,0.507,0.513,0.531,0.516,0.474,0.498,0.498,0.493,0.494,0.507,0.508,0.472,0.508,0.479,0.487,0.507,0.534,0.487,0.489,0.467,0.487,0.513,0.503,0.51,0.498,0.469,0.492,0.495,0.471,0.52,0.514,0.493,0.514,0.53,0.517,0.499,0.501,0.487,0.485,0.5,0.496,0.494,0.516],"t50":25,"mae":0.073,"final":0.051,"vol":8198},{"k":"slides_tape","name":"Your slides' protocol + public tape","grp":"high","N":90,"active":90,"price":[0.203,0.231,0.231,0.268,0.229,0.233,0.292,0.253,0.247,0.283,0.267,0.271,0.255,0.252,0.311,0.261,0.251,0.262,0.269,0.294,0.222,0.285,0.276,0.232,0.249,0.257,0.233,0.293,0.289,0.296,0.328,0.32,0.292,0.306,0.296,0.307,0.355,0.353,0.371,0.353,0.39,0.387,0.401,0.395,0.426,0.41,0.408,0.445,0.407,0.452,0.441,0.417,0.432,0.41,0.422,0.465,0.42,0.467,0.443,0.44,0.43,0.438,0.437,0.435,0.397,0.451,0.452,0.459,0.487,0.458,0.458,0.414,0.455,0.424,0.401,0.456,0.438,0.429,0.461,0.448,0.426,0.446,0.462,0.447,0.443,0.442,0.459,0.451,0.405,0.422,0.429,0.435,0.396,0.445,0.457,0.431,0.401,0.434,0.405,0.442,0.43,0.399,0.408,0.425,0.44,0.407,0.414,0.456,0.455,0.457,0.417,0.418,0.438,0.43,0.428,0.423,0.449,0.451,0.438,0.453,0.412,0.436,0.433,0.469,0.439,0.425,0.425,0.434,0.472,0.458,0.455,0.452,0.416,0.449,0.432,0.415,0.451,0.447,0.488,0.453,0.456,0.456,0.443,0.421,0.421,0.429,0.441,0.432,0.415,0.454],"t50":4,"mae":0.074,"final":-0.012,"vol":5975},{"k":"cda_busy","name":"Order book, same activity (45 arrivals per step)","grp":"high","N":90,"active":45,"price":[0.198,0.2,0.202,0.196,0.2,0.203,0.205,0.209,0.209,0.212,0.213,0.215,0.213,0.201,0.205,0.205,0.194,0.203,0.201,0.2,0.204,0.197,0.2,0.205,0.198,0.215,0.215,0.22,0.217,0.229,0.243,0.269,0.281,0.298,0.309,0.324,0.341,0.346,0.346,0.363,0.359,0.365,0.367,0.375,0.379,0.378,0.382,0.398,0.407,0.403,0.402,0.414,0.412,0.414,0.413,0.408,0.416,0.415,0.422,0.416,0.416,0.404,0.404,0.402,0.405,0.403,0.389,0.389,0.389,0.391,0.393,0.394,0.4,0.396,0.405,0.402,0.406,0.401,0.398,0.405,0.405,0.391,0.4,0.401,0.395,0.401,0.397,0.394,0.402,0.405,0.397,0.401,0.403,0.408,0.408,0.409,0.399,0.39,0.401,0.406,0.406,0.395,0.4,0.406,0.41,0.405,0.4,0.401,0.407,0.413,0.41,0.41,0.415,0.406,0.404,0.408,0.407,0.405,0.407,0.407,0.4,0.397,0.399,0.398,0.392,0.389,0.395,0.389,0.39,0.397,0.397,0.399,0.389,0.385,0.388,0.389,0.391,0.386,0.383,0.384,0.389,0.401,0.393,0.388,0.397,0.386,0.393,0.397,0.4,0.397],"t50":27,"mae":0.095,"final":-0.057,"vol":2981}]};
+(function () {
+"use strict";
+const $ = (s) => document.querySelector(s);
+const NS = "http://www.w3.org/2000/svg";
+const tip = $("#tip");
+const fmt = (v, d = 2) => (v == null || isNaN(v) ? "–" : (+v).toFixed(d));
+const sgn = (v, d = 3) => (v == null ? "–" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d));
+function isDark() { const t = document.documentElement.dataset.theme; if (t) return t === "dark"; return matchMedia("(prefers-color-scheme: dark)").matches; }
+function showTip(html, ev) {
+  tip.innerHTML = html; tip.hidden = false;
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + w > innerWidth - 8) x = ev.clientX - w - 14;
+  if (y + h > innerHeight - 8) y = ev.clientY - h - 14;
+  tip.style.left = Math.max(8, x) + "px"; tip.style.top = Math.max(8, y) + "px";
+}
+function hideTip() { tip.hidden = true; }
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function ticks(a, b, n) {
+  const span = b - a, step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0)));
+  const err = step0 / mag, step = (err >= 7.5 ? 10 : err >= 3.5 ? 5 : err >= 1.5 ? 2 : 1) * mag;
+  const out = []; for (let v = Math.ceil(a / step - 1e-9) * step; v <= b + 1e-9; v += step) out.push(+v.toFixed(10)); return out;
+}
+function legend(id, items) {
+  $(id).innerHTML = items.map((s) => `<span><i class="${s.dash ? "dash" : ""}" style="background:${s.color}"></i>${s.name}</span>`).join("");
+}
+
+// ---------- line chart ----------
+function lineChart(id, o) {
+  const host = $(id); host.innerHTML = "";
+  const W = Math.max(280, host.clientWidth), H = o.height || Math.round(Math.min(340, Math.max(220, W * 0.5)));
+  const m = { l: 46, r: o.rightPad || 14, t: 10, b: 38 };
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": o.aria || "" }, host);
+  const [x0, x1] = o.x, [y0, y1] = o.y;
+  const X = (v) => m.l + ((v - x0) / (x1 - x0)) * (W - m.l - m.r);
+  const Y = (v) => m.t + (1 - (v - y0) / (y1 - y0)) * (H - m.t - m.b);
+  for (const b of o.bands || []) el("rect", { x: X(b.x0), y: m.t, width: Math.max(0, X(b.x1) - X(b.x0)), height: H - m.t - m.b, style: `fill:var(--accent);opacity:.08` }, svg);
+  for (const v of ticks(y0, y1, 5)) {
+    el("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), style: `stroke:var(--rule);stroke-width:1` }, svg);
+    const t = el("text", { x: m.l - 8, y: Y(v) + 4, "text-anchor": "end", style: "fill:var(--muted);font:11px var(--f-mono)" }, svg); t.textContent = (o.yfmt || ((v) => v))(v);
+  }
+  for (const v of o.xticks || ticks(x0, x1, Math.max(3, Math.floor(W / 90)))) {
+    const t = el("text", { x: X(v), y: H - m.b + 16, "text-anchor": "middle", style: "fill:var(--muted);font:11px var(--f-mono)" }, svg); t.textContent = (o.xfmt || ((v) => v))(v);
+  }
+  if (y0 < 0 && y1 > 0) el("line", { x1: m.l, x2: W - m.r, y1: Y(0), y2: Y(0), style: "stroke:var(--axis);stroke-width:1" }, svg);
+  else el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, style: "stroke:var(--axis);stroke-width:1" }, svg);
+  for (const v of o.vlines || []) {
+    el("line", { x1: X(v.x), x2: X(v.x), y1: m.t, y2: H - m.b, style: "stroke:var(--axis);stroke-width:1" }, svg);
+    if (v.label) { const t = el("text", { x: X(v.x) + 5, y: m.t + 11, style: "fill:var(--muted);font:11px var(--f-body)" }, svg); t.textContent = v.label; }
+  }
+  for (const h of o.hlines || []) {
+    el("line", { x1: m.l, x2: W - m.r, y1: Y(h.y), y2: Y(h.y), style: "stroke:var(--muted);stroke-width:1;stroke-dasharray:2 3" }, svg);
+    if (h.label) { const t = el("text", { x: W - m.r - 4, y: Y(h.y) - 5, "text-anchor": "end", style: "fill:var(--muted);font:11px var(--f-body)" }, svg); t.textContent = h.label; }
+  }
+  if (o.xlabel) { const t = el("text", { x: (m.l + W - m.r) / 2, y: H - 4, "text-anchor": "middle", style: "fill:var(--muted);font:11px var(--f-body)" }, svg); t.textContent = o.xlabel; }
+  if (o.ylabel) { const t = el("text", { x: 12, y: (m.t + H - m.b) / 2, transform: `rotate(-90 12 ${(m.t + H - m.b) / 2})`, "text-anchor": "middle", style: "fill:var(--muted);font:11px var(--f-body)" }, svg); t.textContent = o.ylabel; }
+  const clampY = (v) => Math.max(y0, Math.min(y1, v));
+  for (const s of o.series) {
+    const d = s.pts.filter((p) => p[1] != null && isFinite(p[1])).map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(clampY(p[1])).toFixed(1)).join("");
+    el("path", { d, style: `fill:none;stroke:${s.color};stroke-width:${s.width || 2};stroke-linejoin:round;stroke-linecap:round;${s.dash ? "stroke-dasharray:5 4;" : ""}` }, svg);
+    if (s.markers) for (const p of s.pts) el("circle", { cx: X(p[0]), cy: Y(p[1]), r: 4.5, style: `fill:${s.color};stroke:var(--surface);stroke-width:2` }, svg);
+    if (s.endLabel) { const p = s.pts[s.pts.length - 1]; const t = el("text", { x: X(p[0]) + 6, y: Y(clampY(p[1])) + 4, style: "fill:var(--fg2);font:11px var(--f-body)" }, svg); t.textContent = s.endLabel; }
+  }
+  // hover crosshair
+  const cross = el("line", { y1: m.t, y2: H - m.b, style: "stroke:var(--muted);stroke-width:1;opacity:0" }, svg);
+  const dots = o.series.map((s) => el("circle", { r: 4.5, style: `fill:${s.color};stroke:var(--surface);stroke-width:2;opacity:0` }, svg));
+  const hit = el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, style: "fill:transparent" }, svg);
+  const move = (ev) => {
+    const r = svg.getBoundingClientRect(), px = ((ev.clientX - r.left) / r.width) * W;
+    const xv = x0 + ((px - m.l) / (W - m.l - m.r)) * (x1 - x0);
+    let rows = "";
+    o.series.forEach((s, i) => {
+      let best = null, bd = Infinity;
+      for (const p of s.pts) { const d = Math.abs(p[0] - xv); if (d < bd && p[1] != null) { bd = d; best = p; } }
+      if (!best) return;
+      dots[i].setAttribute("cx", X(best[0])); dots[i].setAttribute("cy", Y(clampY(best[1]))); dots[i].style.opacity = 1;
+      rows += `<div class="row"><span><i style="background:${s.color}"></i>${s.name}</span><b>${(o.vfmt || fmt)(best[1])}</b></div>`;
+    });
+    const sx = o.snapX ? o.snapX(xv) : xv;
+    cross.setAttribute("x1", X(sx)); cross.setAttribute("x2", X(sx)); cross.style.opacity = 1;
+    showTip(`<div class="hd">${(o.tipX || ((v) => fmt(v)))(sx)}</div>${rows}`, ev);
+  };
+  hit.addEventListener("pointermove", move);
+  hit.addEventListener("pointerleave", () => { cross.style.opacity = 0; dots.forEach((d) => (d.style.opacity = 0)); hideTip(); });
+  return { svg, X, Y, m, H, y0, y1 };
+}
+
+// ---------- column chart (signed) ----------
+function columnChart(id, o) {
+  const host = $(id); host.innerHTML = "";
+  const W = Math.max(280, host.clientWidth), H = 240, m = { l: 46, r: 10, t: 16, b: 44 };
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": o.aria }, host);
+  const [y0, y1] = o.y, n = o.items.length, band = (W - m.l - m.r) / n, bw = Math.min(28, band * 0.55);
+  const Y = (v) => m.t + (1 - (v - y0) / (y1 - y0)) * (H - m.t - m.b);
+  for (const v of ticks(y0, y1, 5)) {
+    el("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), style: "stroke:var(--rule);stroke-width:1" }, svg);
+    const t = el("text", { x: m.l - 8, y: Y(v) + 4, "text-anchor": "end", style: "fill:var(--muted);font:11px var(--f-mono)" }, svg); t.textContent = v.toFixed(1);
+  }
+  el("line", { x1: m.l, x2: W - m.r, y1: Y(0), y2: Y(0), style: "stroke:var(--axis);stroke-width:1" }, svg);
+  o.items.forEach((it, i) => {
+    const cx = m.l + band * (i + 0.5), top = Y(Math.max(0, it.v)), bot = Y(Math.min(0, it.v)), h = Math.max(1, bot - top), r = Math.min(4, h);
+    const up = it.v >= 0, x = cx - bw / 2;
+    const d = up ? `M${x} ${bot}V${top + r}Q${x} ${top} ${x + r} ${top}H${x + bw - r}Q${x + bw} ${top} ${x + bw} ${top + r}V${bot}Z`
+                 : `M${x} ${top}V${bot - r}Q${x} ${bot} ${x + r} ${bot}H${x + bw - r}Q${x + bw} ${bot} ${x + bw} ${bot - r}V${top}Z`;
+    const p = el("path", { d, style: `fill:${it.color}` }, svg);
+    const lab = el("text", { x: cx, y: up ? top - 5 : bot + 13, "text-anchor": "middle", style: "fill:var(--fg2);font:11px var(--f-mono)" }, svg); lab.textContent = sgn(it.v, 2);
+    const xl = el("text", { x: cx, y: H - m.b + 18, "text-anchor": "middle", style: "fill:var(--muted);font:11px var(--f-body)" }, svg); xl.textContent = it.label;
+    if (it.sub) { const s = el("text", { x: cx, y: H - m.b + 32, "text-anchor": "middle", style: "fill:var(--muted);font:10px var(--f-mono)" }, svg); s.textContent = it.sub; }
+    const hit = el("rect", { x: cx - band / 2, y: m.t, width: band, height: H - m.t - m.b, style: "fill:transparent" }, svg);
+    hit.addEventListener("pointermove", (ev) => { p.style.opacity = 0.8; showTip(`<div class="hd">${it.label}</div><div class="row"><span>Expected P&amp;L</span><b>${sgn(it.v, 3)}</b></div><div class="row"><span>Traders</span><b>${it.n}</b></div>`, ev); });
+    hit.addEventListener("pointerleave", () => { p.style.opacity = 1; hideTip(); });
+  });
+}
+
+// ---------- heatmap ----------
+const SEQ_L = ["#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#184f95", "#0d366b"];
+const SEQ_D = ["#1c2a40", "#184f95", "#256abf", "#3987e5", "#5598e7", "#86b6ef", "#b7d3f6"];
+const DIV_L = { neg: ["#0d366b", "#256abf", "#6da7ec", "#b7d3f6"], mid: "#eceef1", pos: ["#f7c9b5", "#ec835a", "#c44a1e", "#8a2e0e"] };
+const DIV_D = { neg: ["#b7d3f6", "#6da7ec", "#3987e5", "#1c5cab"], mid: "#2b2f37", pos: ["#7a3417", "#c44a1e", "#ec835a", "#f7c9b5"] };
+function hex2rgb(h) { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+function mix(a, b, t) { const A = hex2rgb(a), B = hex2rgb(b); return "rgb(" + A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",") + ")"; }
+function rampAt(stops, t) { t = Math.max(0, Math.min(1, t)); const s = t * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(s)); return mix(stops[i], stops[i + 1], s - i); }
+function lum(c) { const m = c.match(/\d+/g).map(Number).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; }
+function heatmap(id, d, o) {
+  const host = $(id); host.innerHTML = "";
+  const dark = isDark();
+  const W = Math.max(260, host.clientWidth), m = { l: 54, r: 6, t: 6, b: 44 };
+  const nx = d.x.length, ny = d.y.length, cw = (W - m.l - m.r) / nx, ch = Math.min(46, cw * 0.75), H = m.t + m.b + ch * ny;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": o.aria }, host);
+  const color = (v) => {
+    if (o.div) { const P = dark ? DIV_D : DIV_L, t = v / o.max; if (Math.abs(t) < 0.04) return mix(P.mid, P.mid, 0); const arm = t < 0 ? P.neg : P.pos; const stops = t < 0 ? [P.mid].concat(arm.slice().reverse()) : [P.mid].concat(arm); return rampAt(stops, Math.abs(t)); }
+    return rampAt(dark ? SEQ_D : SEQ_L, (v - o.min) / (o.max - o.min));
+  };
+  // rows: top row = largest y
+  d.y.forEach((yv, j) => {
+    const row = ny - 1 - j;
+    d.x.forEach((xv, i) => {
+      const v = d.z[j][i], c = color(v), x = m.l + i * cw, y = m.t + row * ch;
+      const r = el("rect", { x: x + 1, y: y + 1, width: cw - 2, height: ch - 2, rx: 2, style: `fill:${c}` }, svg);
+      const t = el("text", { x: x + cw / 2, y: y + ch / 2 + 4, "text-anchor": "middle", style: `fill:${lum(c) > 0.4 ? "#0b0b0b" : "#ffffff"};font:11px var(--f-mono);pointer-events:none` }, svg);
+      t.textContent = o.div ? sgn(v, 2) : v.toFixed(2);
+      r.addEventListener("pointermove", (ev) => { r.style.stroke = "var(--fg)"; r.style.strokeWidth = 1.5; showTip(`<div class="hd">${d.xl}: ${xv}<br>${d.yl}: ${yv}</div><div class="row"><span>${o.metric}</span><b>${o.div ? sgn(v, 3) : v.toFixed(3)}</b></div>`, ev); });
+      r.addEventListener("pointerleave", () => { r.style.stroke = "none"; hideTip(); });
+    });
+    const t = el("text", { x: m.l - 6, y: m.t + row * ch + ch / 2 + 4, "text-anchor": "end", style: "fill:var(--muted);font:11px var(--f-mono)" }, svg); t.textContent = yv;
+  });
+  d.x.forEach((xv, i) => { const t = el("text", { x: m.l + i * cw + cw / 2, y: H - m.b + 16, "text-anchor": "middle", style: "fill:var(--muted);font:11px var(--f-mono)" }, svg); t.textContent = xv; });
+  const xl = el("text", { x: (m.l + W - m.r) / 2, y: H - 6, "text-anchor": "middle", style: "fill:var(--muted);font:11px var(--f-body)" }, svg); xl.textContent = d.xl;
+  const yl = el("text", { x: 10, y: m.t + (ny * ch) / 2, transform: `rotate(-90 10 ${m.t + (ny * ch) / 2})`, "text-anchor": "middle", style: "fill:var(--muted);font:11px var(--f-body)" }, svg); yl.textContent = d.yl;
+  const L = $(id + "-l");
+  if (o.div) { const P = dark ? DIV_D : DIV_L; const g = P.neg.concat([P.mid]).concat(P.pos).join(","); L.innerHTML = `<span>${sgn(-o.max, 2)}</span><span class="bar" style="background:linear-gradient(90deg,${g})"></span><span>${sgn(o.max, 2)}</span>`; }
+  else { const S = dark ? SEQ_D : SEQ_L; L.innerHTML = `<span>${o.min.toFixed(2)}</span><span class="bar" style="background:linear-gradient(90deg,${S.join(",")})"></span><span>${o.max.toFixed(2)}</span>`; }
+}
+
+// ---------- 1. PD chart ----------
+const PD = { T: [2, 4, 6, 8.5, 12.5, 20], phys: [0.006, 0.0119, 0.0178, 0.0252, 0.0368, 0.0582], shock: [0.0075, 0.0149, 0.0222, 0.0314, 0.0458, 0.0723], impl: [0.0204, 0.0511, 0.0883, 0.1496, 0.2189, 0.3341] };
+function drawPD() {
+  const ser = [
+    { name: "Implied by March 2025 price", color: "var(--s2)", pts: PD.T.map((t, i) => [t, PD.impl[i] * 100]), markers: true },
+    { name: "Physical, after Shock B", color: "var(--s3)", pts: PD.T.map((t, i) => [t, PD.shock[i] * 100]), markers: true },
+    { name: "Physical, h = 0.003", color: "var(--s1)", pts: PD.T.map((t, i) => [t, PD.phys[i] * 100]), markers: true },
+  ];
+  legend("#pd-legend", ser);
+  lineChart("#pd-chart", { series: ser, x: [0, 21], y: [0, 36], xticks: PD.T, xfmt: (v) => v + "y", yfmt: (v) => v + "%", xlabel: "maturity T", ylabel: "P(default by T)", vfmt: (v) => v.toFixed(1) + "%", tipX: (v) => v + "y bond", snapX: (v) => PD.T.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a)), aria: "Default probability by maturity", rightPad: 18 });
+}
+
+// ---------- 2. demand ----------
+const S = window.MarketSim;
+const MODELS = [
+  { key: "meanvar", name: "Mean–variance", color: "var(--s1)" },
+  { key: "cara", name: "CARA = log bet", color: "var(--s2)" },
+  { key: "kelly", name: "Kelly", color: "var(--s3)" },
+  { key: "brier", name: "Brier bet", color: "var(--s4)" },
+  { key: "prospect", name: "Prospect", color: "var(--s5)" },
+  { key: "rn", name: "Risk-neutral", color: "var(--s6)" },
+];
+function drawDemand() {
+  const p = +$("#d-p").value, lam = +$("#d-lam").value, tol = +$("#d-tol").value;
+  $("#d-p-o").textContent = p.toFixed(2); $("#d-lam-o").textContent = lam.toFixed(1); $("#d-tol-o").textContent = tol.toFixed(2);
+  const qs = []; for (let q = 0.01; q <= 0.99 + 1e-9; q += 0.005) qs.push(+q.toFixed(3));
+  const ser = MODELS.map((m) => ({ name: m.name, color: m.color, pts: qs.map((q) => [q, Math.abs(p - q) <= tol ? null : S.demand(m.key, p, q, lam, 1)]) }));
+  legend("#d-legend", ser);
+  lineChart("#d-chart", { series: ser, x: [0, 1], y: [-3.2, 3.2], xlabel: "market price q", ylabel: "target position x*", bands: tol > 0 ? [{ x0: Math.max(0, p - tol), x1: Math.min(1, p + tol) }] : [], vlines: [{ x: p, label: "q = p" }], vfmt: (v) => (v > 0 ? "+" : "") + v.toFixed(2), tipX: (v) => "q = " + v.toFixed(2), aria: "Demand curves" });
+}
+["#d-p", "#d-lam", "#d-tol"].forEach((s) => $(s).addEventListener("input", drawDemand));
+
+// ---------- 3. simulator ----------
+const CTL = [
+  { id: "mech", label: "Market structure", type: "select", opts: [["cda", "Order book (CDA)"], ["lmsr", "Market maker (LMSR)"], ["p2p", "Peer-to-peer, private prices"], ["p2p_tape", "Peer-to-peer + public tape"]] },
+  { id: "model", label: "Investor utility", type: "select", opts: MODELS.map((m) => [m.key, m.name]) },
+  { id: "lam", label: "Risk aversion λ", min: 0.2, max: 10, step: 0.1, d: 1 },
+  { id: "tol", label: "Tolerance band ε", min: 0, max: 0.3, step: 0.01, d: 2 },
+  { id: "attention", label: "Attention (per step)", min: 0.002, max: 0.15, step: 0.002, d: 3 },
+  { id: "informed", label: "Share who get news", min: 0, max: 1, step: 0.05, d: 2 },
+  { id: "priceW", label: "Weight on price if uninformed", min: 0, max: 0.95, step: 0.05, d: 2 },
+  { id: "noise", label: "Liquidity-trader share", min: 0, max: 0.6, step: 0.05, d: 2 },
+  { id: "trend", label: "Trend-chaser share", min: 0, max: 0.4, step: 0.05, d: 2 },
+  { id: "horizon", label: "Steps to resolution after window", min: 0, max: 2000, step: 50, d: 0 },
+  { id: "r", label: "Capital cost per 100 steps", min: 0, max: 0.03, step: 0.001, d: 3 },
+  { id: "N", label: "Number of traders", min: 20, max: 200, step: 10, d: 0 },
+  { id: "matching", label: "P2P: who meets each step", type: "select", opts: [["random", "2 random pairs"], ["perfect", "Everyone (perfect matching)"]] },
+  { id: "gossip", label: "P2P: chance to share news", min: 0, max: 1, step: 0.05, d: 2 },
+  { id: "seed", label: "Random seed", min: 1, max: 50, step: 1, d: 0 },
+];
+const BASE = { mech: "cda", model: "cara", lam: 1, tol: 0, attention: 0.03, informed: 0.6, priceW: 0.5, noise: 0.15, trend: 0, horizon: 0, r: 0, N: 80, matching: "random", gossip: 0, seed: 7 };
+const PRESETS = [
+  ["Baseline", {}],
+  ["Inattentive", { attention: 0.006 }],
+  ["Wide tolerance", { tol: 0.15 }],
+  ["Risk-averse, noisy", { lam: 8, noise: 0.45 }],
+  ["Trend chasers", { trend: 0.3 }],
+  ["Long-dated, costly capital", { horizon: 2000, r: 0.02 }],
+  ["Loss-averse bettors", { model: "prospect" }],
+  ["Ignore the price", { priceW: 0 }],
+  ["Everyone informed", { informed: 1 }],
+  ["LMSR market maker", { mech: "lmsr" }],
+  ["Peer-to-peer (your OTC)", { mech: "p2p" }],
+  ["Peer-to-peer + tape", { mech: "p2p_tape" }],
+  ["Your slides' protocol", { mech: "p2p", matching: "perfect", N: 90 }],
+];
+const cWrap = $("#sim-controls");
+cWrap.innerHTML = CTL.map((c) => c.type === "select"
+  ? `<div class="ctl"><label for="c-${c.id}">${c.label}</label><select id="c-${c.id}">${c.opts.map(([v, n]) => `<option value="${v}">${n}</option>`).join("")}</select></div>`
+  : `<div class="ctl"><label for="c-${c.id}">${c.label} <output id="c-${c.id}-o"></output></label><input id="c-${c.id}" type="range" min="${c.min}" max="${c.max}" step="${c.step}"></div>`).join("");
+$("#presets").innerHTML = PRESETS.map(([n], i) => `<button class="chip" id="pr-${i}" aria-pressed="${i === 0}">${n}</button>`).join("");
+function setCfg(cfg) { for (const c of CTL) $("#c-" + c.id).value = cfg[c.id]; }
+function getCfg() { const o = {}; for (const c of CTL) o[c.id] = c.type === "select" ? $("#c-" + c.id).value : +$("#c-" + c.id).value; return o; }
+PRESETS.forEach(([, p], i) => $("#pr-" + i).addEventListener("click", () => {
+  setCfg(Object.assign({}, BASE, p));
+  document.querySelectorAll("#presets .chip").forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
+  runSim();
+}));
+CTL.forEach((c) => $("#c-" + c.id).addEventListener("input", () => { document.querySelectorAll("#presets .chip").forEach((b) => b.setAttribute("aria-pressed", "false")); runSim(); }));
+let lastSim = null;
+function runSim() {
+  const cfg = getCfg();
+  for (const c of CTL) if (c.type !== "select") $("#c-" + c.id + "-o").textContent = (+cfg[c.id]).toFixed(c.d);
+  const r = S.simulate(cfg); lastSim = r;
+  let loss = 0, n = 0; for (let t = r.cfg.shockAt; t < r.price.length; t++) { loss += Math.abs(r.price[t] - r.value[t]); n++; }
+  const stats = [
+    ["Steps to absorb half, t₅₀", r.t50 == null ? "never" : r.t50],
+    ["Post-shock mispricing", (loss / n).toFixed(3)],
+    ["Final price − 0.45", sgn(r.finalGap, 3)],
+    ["Volume (contracts)", Math.round(r.volume)],
+  ];
+  const cnt = (f) => r.agents.filter(f).length;
+  const act = r.cfg.mech === "p2p" || r.cfg.mech === "p2p_tape" ? (r.cfg.matching === "perfect" ? r.cfg.N - (r.cfg.N % 2) : 2 * r.cfg.meetings) : r.cfg.arrivals;
+  $("#sim-who").textContent = `This run: ${r.cfg.N} traders, of whom ${cnt((a) => a.kind === "belief" && a.informed)} informed, ${cnt((a) => a.kind === "belief" && !a.informed)} uninformed, ${cnt((a) => a.kind === "noise")} liquidity${cnt((a) => a.kind === "trend") ? ", " + cnt((a) => a.kind === "trend") + " trend chasers" : ""}. ${act} act per step.`;
+  $("#sim-stats").innerHTML = stats.map(([l, v]) => `<div class="stat"><div class="l">${l}</div><div class="v">${v}</div></div>`).join("");
+  drawSim();
+}
+function drawSim() {
+  const r = lastSim; if (!r) return;
+  const pts = (arr) => arr.map((v, t) => [t, v]).filter((_, t) => t % 2 === 0);
+  const ser = [
+    { name: "Market price", color: "var(--s1)", pts: pts(r.price) },
+    { name: "Full-information value", color: "var(--bench)", pts: pts(r.value), dash: true, width: 1.5 },
+  ];
+  legend("#sim-legend", ser);
+  lineChart("#sim-price", { series: ser, x: [0, r.price.length], y: [0, 0.8], xlabel: "step", vlines: [{ x: r.cfg.shockAt, label: "news" }], tipX: (v) => "step " + Math.round(v), aria: "Simulated price path" });
+  const ab = r.absorb.map((v, t) => [t, t < r.cfg.shockAt ? null : v]).filter((p, t) => t % 2 === 0 && p[1] != null);
+  lineChart("#sim-abs", { series: [{ name: "A(t)", color: "var(--s3)", pts: ab }], x: [r.cfg.shockAt, r.price.length], y: [-0.4, 1.6], xlabel: "step", vlines: [], tipX: (v) => "step " + Math.round(v), aria: "Share of news absorbed" });
+}
+setCfg(BASE);
+
+// ---------- learners ----------
+function drawLearn() {
+  const items = PRE.learn.filter((d) => d.n > 0).map((d) => ({
+    label: d.lab === "never" ? "never read" : d.lab === "noise" ? "liquidity" : d.lab, sub: d.lab === "never" || d.lab === "noise" ? "" : "steps late",
+    v: d.m, n: d.n, color: d.lab === "noise" ? "var(--s2)" : d.lab === "never" ? "var(--muted)" : "var(--s1)" }));
+  columnChart("#learn-chart", { items, y: [-0.5, 0.2], aria: "Expected profit by reading delay" });
+}
+
+// ---------- compare ----------
+let mech = "cda";
+function drawCompare() {
+  const D = PRE.models[mech];
+  const ser = MODELS.map((m) => ({ name: m.name, color: m.color, pts: D[m.key].price.map((v, i) => [i * 4, v]) }));
+  ser.push({ name: "Full-information value", color: "var(--bench)", dash: true, width: 1.5, pts: [[0, 0.2], [119.9, 0.2], [120, 0.45], [600, 0.45]] });
+  legend("#cmp-legend", ser);
+  lineChart("#cmp-chart", { series: ser, x: [0, 600], y: [0, 0.6], xlabel: "step", vlines: [{ x: 120, label: "news" }], tipX: (v) => "step " + Math.round(v), aria: "Average price by investor model" });
+  $("#cmp-table").innerHTML = `<thead><tr><th>Model</th><th>Pre-shock price</th><th>t₅₀ (steps)</th><th>Mispricing</th><th>Final − 0.45</th><th>Volume</th></tr></thead><tbody>` +
+    MODELS.map((m) => { const d = D[m.key]; return `<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${m.color};margin-right:8px"></span>${m.name}</td><td class="num">${d.pre.toFixed(3)}</td><td class="num">${d.t50 == null ? "never" : d.t50 + (d.t50n < 8 ? ` (${d.t50n}/8)` : "")}</td><td class="num">${d.mae.toFixed(3)}</td><td class="num">${sgn(d.final, 3)}</td><td class="num">${d.vol}</td></tr>`; }).join("") + "</tbody>";
+}
+["cda", "lmsr"].forEach((k) => $("#mc-" + k).addEventListener("click", () => { mech = k; $("#mc-cda").setAttribute("aria-pressed", String(k === "cda")); $("#mc-lmsr").setAttribute("aria-pressed", String(k === "lmsr")); drawCompare(); }));
+
+function drawHeat() {
+  heatmap("#h1", PRE.h1, { min: 0.04, max: 0.15, metric: "mispricing", aria: "Tolerance vs attention" });
+  heatmap("#h2", PRE.h2, { min: 0.07, max: 0.39, metric: "mispricing", aria: "Risk aversion vs liquidity traders" });
+  heatmap("#h3", PRE.h3, { div: true, max: 0.17, metric: "pre-shock bias", aria: "Horizon vs capital cost" });
+  heatmap("#h4", PRE.h4, { div: true, max: 0.21, metric: "final gap", aria: "Informed share vs price learning" });
+}
+
+
+// ================= investor profiles =================
+const VARS = [
+  { k: "b", name: "Signal weight b", bench: 1, dom: [0, 3.2], note: "Weight on each signal's log-likelihood ratio. 1 is Bayesian; below 1 is conservatism, above 1 overconfidence." },
+  { k: "theta", name: "Overreaction θ", bench: 0, dom: [0, 1.6], note: "Diagnostic overreaction: how far beliefs overshoot on fresh news before settling." },
+  { k: "omega", name: "Wishful bias ω", bench: 0, dom: [-1.6, 0.6], note: "Log-odds shift toward a preferred outcome. Negative means the trader wants 'no default'." },
+  { k: "att", name: "Attention", bench: 1, dom: [0, 1], note: "Chance per period of reading the news." },
+  { k: "phi", name: "Weight on price φ", bench: null, dom: [0, 1], note: "How much the trader lets the market price pull their belief. No single rational value: it depends on how informative the price is." },
+  { k: "lam", name: "Risk aversion λ", bench: null, dom: [0, 8.5], note: "CARA coefficient per unit stake. No rational benchmark; Holt–Laury find most people risk averse." },
+  { k: "kappa", name: "Loss aversion κ", bench: 1, dom: [0.8, 3], note: "Losses weigh κ times gains. Tversky–Kahneman median 2.25." },
+  { k: "gam", name: "Probability weighting γ", bench: 1, dom: [0.4, 1.05], note: "Below 1 overweights small probabilities and underweights large ones. Tversky–Kahneman: 0.61 for gains." },
+  { k: "eps", name: "Tolerance band ε", bench: 0, dom: [0, 0.16], note: "Mispricing needed before the trader acts: attention or transaction cost." },
+];
+const PROFILES = [
+  { id: "pro", name: "Professional", color: "var(--s1)", util: "cara", src: "Rothschild–Sethi 2016; Levitt 2004",
+    who: "Market makers, arbitrageurs, credit funds. Calibrated, attentive, well capitalised.",
+    v: { b: [1, 0.9, 1.1], theta: [0, 0, 0.1], omega: [0, -0.1, 0.1], att: [0.8, 0.6, 0.95], phi: [0.5, 0.3, 0.7], lam: [0.5, 0.3, 0.8], kappa: [1.2, 1, 1.5], gam: [0.95, 0.9, 1], eps: [0.01, 0, 0.02] } },
+  { id: "over", name: "Overconfident retail", color: "var(--s2)", util: "cara", src: "Odean 1998; Barber–Odean 2000, 2001; DHS 1998; Grinblatt–Keloharju 2009",
+    who: "Trades often on own research; overweights private signals; ignores the price.",
+    v: { b: [2, 1.4, 3], theta: [0.2, 0, 0.5], omega: [0, -0.3, 0.3], att: [0.5, 0.3, 0.7], phi: [0.1, 0, 0.2], lam: [1, 0.5, 2], kappa: [2, 1.5, 2.5], gam: [0.75, 0.6, 0.9], eps: [0.02, 0.01, 0.05] } },
+  { id: "part", name: "Partisan", color: "var(--s8)", util: "cara", src: "Forsythe et al. 1992",
+    who: "Has a stake in the outcome (an issuer loyalist, a long-only holder). Belief tilted toward 'no default'.",
+    v: { b: [1, 0.6, 1.4], theta: [0.1, 0, 0.3], omega: [-0.8, -1.5, -0.3], att: [0.5, 0.3, 0.7], phi: [0.1, 0, 0.3], lam: [1, 0.5, 2], kappa: [2.25, 1.8, 2.7], gam: [0.8, 0.65, 0.95], eps: [0.03, 0.01, 0.06] } },
+  { id: "diag", name: "News chaser", color: "var(--s5)", util: "meanvar", src: "Bordalo, Gennaioli, Shleifer 2018; Bordalo et al. 2020",
+    who: "Reacts strongly to whatever news looks most representative, then fades.",
+    v: { b: [1, 0.8, 1.3], theta: [1, 0.5, 1.5], omega: [0, -0.2, 0.2], att: [0.7, 0.5, 0.9], phi: [0.2, 0.1, 0.4], lam: [1, 0.5, 2], kappa: [2, 1.5, 2.5], gam: [0.8, 0.65, 0.95], eps: [0.02, 0.01, 0.04] } },
+  { id: "inat", name: "Inattentive holder", color: "var(--s3)", util: "cara", src: "Sims 2003; DellaVigna–Pollet 2009; Coibion–Gorodnichenko 2015",
+    who: "Pension-like holder. Checks rarely, updates cautiously, needs a big mispricing to act.",
+    v: { b: [0.5, 0.3, 0.8], theta: [0, 0, 0.1], omega: [0, -0.2, 0.2], att: [0.1, 0.03, 0.25], phi: [0.3, 0.1, 0.5], lam: [3, 1.5, 6], kappa: [2.25, 1.8, 2.7], gam: [0.8, 0.65, 0.95], eps: [0.08, 0.04, 0.15] } },
+  { id: "gamb", name: "Longshot gambler", color: "var(--s4)", util: "prospect", src: "Snowberg–Wolfers 2010; Kumar 2009; Tversky–Kahneman 1992",
+    who: "Small stakes, low risk aversion, overweights unlikely outcomes such as default.",
+    v: { b: [1, 0.6, 1.5], theta: [0.3, 0, 0.6], omega: [0, -0.2, 0.3], att: [0.4, 0.2, 0.6], phi: [0, 0, 0.1], lam: [0.3, 0.1, 0.6], kappa: [1.5, 1, 2.25], gam: [0.6, 0.5, 0.7], eps: [0.02, 0.01, 0.04] } },
+  { id: "hedge", name: "Hedger", color: "var(--s7)", util: "cara", src: "Holt–Laury 2002; CDS hedging demand",
+    who: "Bondholder buying default protection. Trades to cut risk even with the same belief as everyone else.",
+    v: { b: [1, 0.8, 1.2], theta: [0, 0, 0.1], omega: [0, -0.1, 0.1], att: [0.5, 0.3, 0.7], phi: [0.5, 0.3, 0.7], lam: [4, 2, 8], kappa: [2, 1.5, 2.5], gam: [0.9, 0.8, 1], eps: [0.03, 0.01, 0.06] } },
+];
+let pvVar = "b";
+function drawProfileVar() {
+  const V = VARS.find((v) => v.k === pvVar);
+  $("#pv-chips").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === pvVar)));
+  $("#pv-note").textContent = V.note;
+  const host = $("#pv-chart"); host.innerHTML = "";
+  const W = Math.max(280, host.clientWidth), rowH = 30, m = { l: Math.min(170, W * 0.38), r: 16, t: 8, b: 30 };
+  const H = m.t + m.b + rowH * PROFILES.length;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": V.name + " by profile" }, host);
+  const [x0, x1] = V.dom, X = (v) => m.l + ((v - x0) / (x1 - x0)) * (W - m.l - m.r);
+  for (const v of ticks(x0, x1, Math.max(3, Math.floor((W - m.l) / 70)))) {
+    el("line", { x1: X(v), x2: X(v), y1: m.t, y2: H - m.b, style: "stroke:var(--rule);stroke-width:1" }, svg);
+    const t = el("text", { x: X(v), y: H - m.b + 16, "text-anchor": "middle", style: "fill:var(--muted);font:11px var(--f-mono)" }, svg); t.textContent = +v.toFixed(2);
+  }
+  if (V.bench != null) el("line", { x1: X(V.bench), x2: X(V.bench), y1: m.t, y2: H - m.b, style: "stroke:var(--bench);stroke-width:1.5;stroke-dasharray:4 4" }, svg);
+  PROFILES.forEach((P, i) => {
+    const [md, lo, hi] = P.v[pvVar], y = m.t + rowH * i + rowH / 2;
+    const lab = el("text", { x: m.l - 10, y: y + 4, "text-anchor": "end", style: "fill:var(--fg2);font:12px var(--f-body)" }, svg); lab.textContent = P.name;
+    el("line", { x1: X(lo), x2: X(hi), y1: y, y2: y, style: `stroke:${P.color};stroke-width:4;stroke-linecap:round;opacity:.45` }, svg);
+    el("circle", { cx: X(md), cy: y, r: 6, style: `fill:${P.color};stroke:var(--surface);stroke-width:2` }, svg);
+    const hit = el("rect", { x: 0, y: y - rowH / 2, width: W, height: rowH, style: "fill:transparent" }, svg);
+    hit.addEventListener("pointermove", (ev) => showTip(`<div class="hd">${P.name}</div><div class="row"><span>${V.name}</span><b>${md}</b></div><div class="row"><span>10–90%</span><b>${lo} – ${hi}</b></div><div style="color:var(--muted);margin-top:4px;max-width:220px">${P.src}</div>`, ev));
+    hit.addEventListener("pointerleave", hideTip);
+  });
+}
+$("#pv-chips").innerHTML = VARS.map((v) => `<button class="chip" data-k="${v.k}">${v.name}</button>`).join("");
+$("#pv-chips").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { pvVar = b.dataset.k; drawProfileVar(); }));
+$("#pv-table").innerHTML = `<thead><tr><th>Profile</th><th>Who</th>${VARS.map((v) => `<th title="${v.name}">${v.name.split(" ").pop()}</th>`).join("")}<th>Sources</th></tr></thead><tbody>` +
+  PROFILES.map((P) => `<tr><td style="white-space:nowrap"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${P.color};margin-right:8px"></span>${P.name}</td><td style="min-width:220px">${P.who}</td>${VARS.map((v) => `<td class="num">${P.v[v.k][0]}</td>`).join("")}<td style="min-width:180px;color:var(--fg2)">${P.src}</td></tr>`).join("") + "</tbody>";
+
+// ================= belief paths =================
+const BP_T = 30, PRIOR_H = 0.1;
+let bpSeed = 14;
+const bpShown = new Set(["over", "diag", "inat", "part", "gamb"]);
+function gaussR(R) { let u = 0, v = 0; while (u === 0) u = R(); while (v === 0) v = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+const eventP = (l) => 0.2 + 0.25 * S.sig(l);
+function beliefPath(P, llr, seed, raw) {
+  const R = S.rng(seed);
+  const pr = P ? P.v : null, b = pr ? pr.b[0] : 1, th = pr ? pr.theta[0] : 0, om = pr ? pr.omega[0] : 0, att = pr ? pr.att[0] : 1, g = pr ? pr.gam[0] : 1;
+  let l = S.logit(PRIOR_H), prev = l; const out = [];
+  for (let t = 0; t <= BP_T; t++) {
+    let lt = l;
+    if (t > 0) { prev = l; if (R() < att) l = l + b * llr[t]; lt = l + th * (l - prev); }
+    let p = S.sig(S.logit(eventP(lt)) + om);
+    if (P && P.id === "gamb" && !raw) p = S.wgt(p, g);
+    out.push([t, p]);
+  }
+  return out;
+}
+function drawBeliefs() {
+  const R = S.rng(bpSeed), llr = [0]; for (let t = 1; t <= BP_T; t++) llr.push(0.5 + gaussR(R));
+  $("#bp-chips").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(bpShown.has(b.dataset.id))));
+  const ser = [{ name: "Bayesian", color: "var(--bench)", dash: true, width: 1.5, pts: beliefPath(null, llr, 1) }];
+  PROFILES.forEach((P, i) => { if (bpShown.has(P.id)) ser.push({ name: P.id === "gamb" ? P.name + " (decision weight)" : P.name, color: P.color, pts: beliefPath(P, llr, bpSeed * 31 + i * 7 + 3) }); });
+  legend("#bp-legend", ser);
+  $("#bp-seed").textContent = "signal draw #" + bpSeed;
+  lineChart("#bp-chart", { series: ser, x: [0, BP_T], y: [0, 0.75], xlabel: "period after the hazard rises", ylabel: "P(default)", vlines: [], tipX: (v) => "period " + Math.round(v), snapX: (v) => Math.round(v), hlines: [{ y: 0.45, label: "true 0.45" }], aria: "Belief paths by profile" });
+}
+$("#bp-chips").innerHTML = PROFILES.map((P) => `<button class="chip" data-id="${P.id}">${P.name}</button>`).join("");
+$("#bp-chips").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { const id = b.dataset.id; bpShown.has(id) ? bpShown.delete(id) : bpShown.add(id); drawBeliefs(); }));
+$("#bp-redraw").addEventListener("click", () => { bpSeed = (bpSeed % 97) + 1; drawBeliefs(); if (dmMode === "prof") drawDemandProfiles(); });
+
+// ================= two-bettor market =================
+const W0 = 10, CAPX = 4;
+function lse(a, b) { const m = Math.max(a, b); return m + Math.log(Math.exp(a - m) + Math.exp(b - m)); }
+// certainty equivalent of a bet paying `yes` if default, `no` otherwise
+function CE(B, yes, no) {
+  const p = Math.min(0.999, Math.max(0.001, B.p)), lam = Math.max(1e-4, B.lam);
+  switch (B.util) {
+    case "meanvar": return p * yes + (1 - p) * no - (lam / 2) * p * (1 - p) * (yes - no) ** 2;
+    case "cara": return -lse(Math.log(p) - lam * yes, Math.log(1 - p) - lam * no) / lam;
+    case "crra": {
+      const g = lam * W0, wy = W0 + yes, wn = W0 + no;
+      if (wy <= 0 || wn <= 0) return -1e9;
+      if (Math.abs(g - 1) < 1e-6) return Math.exp(p * Math.log(wy) + (1 - p) * Math.log(wn)) - W0;
+      const k = 1 - g, z = lse(Math.log(p) + k * Math.log(wy), Math.log(1 - p) + k * Math.log(wn));
+      return Math.exp(z / k) - W0;
+    }
+    case "prospect": {
+      const kap = 2.25, gm = 0.61;
+      const v = (y) => (y >= 0 ? (1 - Math.exp(-lam * y)) / lam : -kap * (Math.exp(-lam * y) - 1) / lam);
+      const vinv = (V) => (V >= 0 ? -Math.log(Math.max(1e-12, 1 - lam * V)) / lam : -Math.log(1 + (lam * -V) / kap) / lam);
+      const [hi, phi_, lo, plo] = yes >= no ? [yes, p, no, 1 - p] : [no, 1 - p, yes, p];
+      let V;
+      if (lo >= 0) V = v(lo) + S.wgt(phi_, gm) * (v(hi) - v(lo));
+      else if (hi <= 0) V = v(hi) + S.wgt(plo, gm) * (v(lo) - v(hi));
+      else V = S.wgt(phi_, gm) * v(hi) + S.wgt(plo, gm) * v(lo);
+      return vinv(V);
+    }
+  }
+  return 0;
+}
+// gain from buying x contracts (x<0 sells) for total payment z
+const gain = (B, x, z) => CE(B, B.x0 + x - z, -z) - CE(B, B.x0, 0);
+const resv = (B) => { const d = 1e-3; return (gain(B, d, 0) - gain(B, -d, 0)) / (2 * d); }; // marginal value of one contract
+function demandAt(B, q, r) {
+  if (r == null) r = resv(B);
+  if (Math.abs(r - q) <= B.eps) return 0;
+  let lo = -CAPX, hi = CAPX;
+  for (let i = 0; i < 50; i++) { const a = lo + (hi - lo) / 3, c = hi - (hi - lo) / 3; if (gain(B, a, a * q) < gain(B, c, c * q)) lo = a; else hi = c; }
+  const x = (lo + hi) / 2;
+  return gain(B, x, x * q) > 1e-9 ? x : 0;
+}
+function clearing(A, Bb) {
+  const rA = resv(A), rB = resv(Bb);
+  const E = (q) => demandAt(A, q, rA) + demandAt(Bb, q, rB);
+  const find = (pred) => { let lo = 0.001, hi = 0.999; for (let i = 0; i < 28; i++) { const m = (lo + hi) / 2; if (pred(m)) lo = m; else hi = m; } return (lo + hi) / 2; };
+  const qlo = find((q) => E(q) > 1e-4), qhi = find((q) => !(E(q) < -1e-4));
+  if (qhi - qlo > 0.003) return { band: [qlo, qhi], q: null, x: 0 };
+  const q = (qlo + qhi) / 2; return { q, x: demandAt(A, q, rA), band: null };
+}
+function nash(A, Bb) {
+  if (Math.abs(resv(A) - resv(Bb)) <= A.eps + Bb.eps) return null; // tolerance bands: not worth negotiating
+  let best = { prod: 0, x: 0, z: 0 };
+  const evalX = (x) => {
+    const gA = (z) => gain(A, x, z), gB = (z) => gain(Bb, -x, -z);
+    let lo = -6, hi = 6; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (gA(m) > 0) lo = m; else hi = m; } const zA = lo;
+    lo = -6; hi = 6; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (gB(m) > 0) hi = m; else lo = m; } const zB = hi;
+    if (zB >= zA) return null;
+    let a = zB, c = zA; for (let i = 0; i < 50; i++) { const m1 = a + (c - a) / 3, m2 = c - (c - a) / 3; if (gA(m1) * gB(m1) < gA(m2) * gB(m2)) a = m1; else c = m2; }
+    const z = (a + c) / 2; return { prod: gA(z) * gB(z), x, z, gA: gA(z), gB: gB(z) };
+  };
+  for (let x = -CAPX; x <= CAPX + 1e-9; x += 0.05) { if (Math.abs(x) < 1e-9) continue; const r = evalX(x); if (r && r.prod > best.prod) best = r; }
+  if (best.prod > 0) for (let s = 0.025; s > 0.001; s /= 2) for (const d of [-s, s]) { const r = evalX(best.x + d); if (r && r.prod > best.prod) best = r; }
+  return best.prod > 0 ? best : null;
+}
+const DU_CTL = [
+  { k: "p", label: "Belief P(default)", min: 0.01, max: 0.99, step: 0.01, d: 2 },
+  { k: "lam", label: "Risk aversion λ", min: 0.1, max: 8, step: 0.1, d: 1 },
+  { k: "eps", label: "Tolerance band ε", min: 0, max: 0.15, step: 0.01, d: 2 },
+  { k: "x0", label: "Existing exposure x₀", min: -3, max: 3, step: 0.5, d: 1 },
+];
+const UTILS = [["cara", "CARA (= log-score bet)"], ["meanvar", "Mean–variance"], ["crra", "CRRA / Kelly-type, wealth 10"], ["prospect", "Prospect theory (κ 2.25, γ 0.61)"]];
+const fromProfile = (id, p, x0) => { const P = PROFILES.find((q) => q.id === id); return { prof: id, p, util: P.util, lam: P.v.lam[0], eps: P.v.eps[0], x0: x0 || 0 }; };
+const DU_PRESETS = [
+  ["Pro vs overconfident retail", fromProfile("pro", 0.3), fromProfile("over", 0.12)],
+  ["Same belief, hedger vs pro", fromProfile("hedge", 0.25, -1), fromProfile("pro", 0.25)],
+  ["Gambler vs pro on a longshot", fromProfile("gamb", 0.05), fromProfile("pro", 0.05)],
+  ["Partisan vs news chaser", fromProfile("part", 0.15), fromProfile("diag", 0.4)],
+  ["Two inattentive holders", fromProfile("inat", 0.2), fromProfile("inat", 0.3)],
+];
+const duState = { A: Object.assign({}, DU_PRESETS[0][1]), B: Object.assign({}, DU_PRESETS[0][2]) };
+function panelHTML(side) {
+  return `<div class="ctlpanel" style="min-width:0;border:1px solid var(--rule);border-radius:6px;padding:10px 12px">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span style="width:12px;height:12px;border-radius:50%;background:var(${side === "A" ? "--s1" : "--s2"})"></span><b style="font-family:var(--f-display)">Bettor ${side}</b></div>
+    <div class="controls" style="margin:0">
+      <div class="ctl"><label for="du${side}-prof">Profile</label><select id="du${side}-prof">${PROFILES.map((P) => `<option value="${P.id}">${P.name}</option>`).join("")}</select></div>
+      <div class="ctl"><label for="du${side}-util">Utility</label><select id="du${side}-util">${UTILS.map(([v, n]) => `<option value="${v}">${n}</option>`).join("")}</select></div>
+      ${DU_CTL.map((c) => `<div class="ctl"><label for="du${side}-${c.k}">${c.label} <output id="du${side}-${c.k}-o"></output></label><input id="du${side}-${c.k}" type="range" min="${c.min}" max="${c.max}" step="${c.step}"></div>`).join("")}
+    </div></div>`;
+}
+$("#du-panels").innerHTML = panelHTML("A") + panelHTML("B");
+$("#du-presets").innerHTML = DU_PRESETS.map(([n], i) => `<button class="chip" id="du-pr-${i}" aria-pressed="${i === 0}">${n}</button>`).join("");
+function duSync() {
+  for (const s of ["A", "B"]) {
+    const B = duState[s];
+    $(`#du${s}-prof`).value = B.prof; $(`#du${s}-util`).value = B.util;
+    for (const c of DU_CTL) { $(`#du${s}-${c.k}`).value = B[c.k]; $(`#du${s}-${c.k}-o`).textContent = (+B[c.k]).toFixed(c.d); }
+  }
+}
+const clearPresets = () => $("#du-presets").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", "false"));
+DU_PRESETS.forEach(([, a, b], i) => $("#du-pr-" + i).addEventListener("click", () => {
+  duState.A = Object.assign({}, a); duState.B = Object.assign({}, b);
+  $("#du-presets").querySelectorAll("button").forEach((x, j) => x.setAttribute("aria-pressed", String(i === j)));
+  duSync(); drawDuel();
+}));
+for (const s of ["A", "B"]) {
+  $(`#du${s}-prof`).addEventListener("change", (e) => { const B = duState[s]; duState[s] = fromProfile(e.target.value, B.p, e.target.value === "hedge" ? -1 : 0); clearPresets(); duSync(); drawDuel(); });
+  $(`#du${s}-util`).addEventListener("change", (e) => { duState[s].util = e.target.value; clearPresets(); drawDuel(); });
+  for (const c of DU_CTL) $(`#du${s}-${c.k}`).addEventListener("input", (e) => { duState[s][c.k] = +e.target.value; $(`#du${s}-${c.k}-o`).textContent = (+e.target.value).toFixed(c.d); clearPresets(); duSoon(); });
+}
+let duRaf = 0;
+function duSoon() { cancelAnimationFrame(duRaf); duRaf = requestAnimationFrame(drawDuel); }
+function drawDuel() {
+  const A = duState.A, B = duState.B;
+  const cl = clearing(A, B), nb = nash(A, B), rA = resv(A), rB = resv(B);
+  const avgBelief = (A.p + B.p) / 2;
+  let priceTxt, xTxt;
+  if (cl.band) { priceTxt = `${cl.band[0].toFixed(3)}–${cl.band[1].toFixed(3)}`; xTxt = "no trade"; }
+  else { priceTxt = cl.q.toFixed(3); xTxt = (cl.x > 0 ? "A buys " : "A sells ") + Math.abs(cl.x).toFixed(2); }
+  const stats = [
+    ["Market price q* (price-taking)", priceTxt],
+    ["Trade at q*", xTxt],
+    ["Nash bargain: avg price", nb ? (nb.z / nb.x).toFixed(3) : "no deal"],
+    ["Simple average of beliefs", avgBelief.toFixed(3)],
+  ];
+  $("#du-stats").innerHTML = stats.map(([l, v]) => `<div class="stat"><div class="l">${l}</div><div class="v">${v}</div></div>`).join("");
+  // demand vs supply
+  const qs = []; for (let q = 0.01; q <= 0.99 + 1e-9; q += 0.01) qs.push(+q.toFixed(2));
+  const ser = [
+    { name: "A: contracts bought", color: "var(--s1)", pts: qs.map((q) => [q, demandAt(A, q, rA)]) },
+    { name: "B: contracts sold", color: "var(--s2)", pts: qs.map((q) => [q, -demandAt(B, q, rB)]) },
+  ];
+  legend("#du-legend", ser);
+  const bands = cl.band ? [{ x0: cl.band[0], x1: cl.band[1] }] : [];
+  lineChart("#du-chart", { series: ser, x: [0, 1], y: [-CAPX - 0.3, CAPX + 0.3], xlabel: "price q", ylabel: "contracts", vlines: cl.q ? [{ x: cl.q, label: "q*" }] : [], bands, vfmt: (v) => v.toFixed(2), tipX: (v) => "q = " + v.toFixed(2), aria: "Demand and supply of the two bettors" });
+  // sweep over A's risk aversion
+  const grid = []; for (let i = 0; i <= 16; i++) grid.push(+(0.1 * Math.pow(80, i / 16)).toFixed(3));
+  const pts = grid.map((l) => { const c = clearing(Object.assign({}, A, { lam: l }), B); return [Math.log10(l), c.q != null ? c.q : null]; });
+  const ser2 = [
+    { name: "q* (market price)", color: "var(--s6)", pts, markers: false },
+    { name: "A's value", color: "var(--s1)", dash: false, width: 1, pts: [[-1, rA], [Math.log10(8), rA]] },
+    { name: "B's value", color: "var(--s2)", dash: false, width: 1, pts: [[-1, rB], [Math.log10(8), rB]] },
+  ];
+  legend("#du-legend2", ser2);
+  lineChart("#du-sweep", { series: ser2, x: [-1, Math.log10(8)], y: [0, 1], xticks: [-1, Math.log10(0.3), 0, Math.log10(3), Math.log10(8)], xfmt: (v) => +Math.pow(10, v).toFixed(1), xlabel: "A's risk aversion λ (log scale)", vlines: [{ x: Math.log10(A.lam), label: "now" }], vfmt: (v) => v.toFixed(3), tipX: (v) => "λ_A = " + Math.pow(10, v).toFixed(2), aria: "Market price versus A's risk aversion" });
+  // note
+  let note;
+  if (cl.band) note = `No trade: neither bettor values the contract enough above or below the other to overcome tolerance bands and loss aversion. Any price in ${priceTxt} is consistent with an empty book, so the "market probability" is undefined there. This is the no-trade region.`;
+  else {
+    const tilt = Math.abs(cl.q - rA) < Math.abs(cl.q - rB) ? "A" : "B";
+    note = `The price ${cl.q.toFixed(3)} sits closer to bettor ${tilt}'s value. Each bettor's value is the marginal worth of one more contract given their risk and exposure, so a risk-averse hedger values protection far above their belief; the simple average of beliefs is ${avgBelief.toFixed(3)}.`;
+    if (A.util === "cara" && B.util === "cara" && A.x0 === 0 && B.x0 === 0 && A.eps === 0 && B.eps === 0) {
+      const cf = S.sig((S.logit(A.p) / A.lam + S.logit(B.p) / B.lam) / (1 / A.lam + 1 / B.lam));
+      note += ` Closed form for two CARA bettors: ${cf.toFixed(3)}.`;
+    }
+    if (nb) note += ` Under Nash bargaining A gains ${nb.gA.toFixed(3)} and B gains ${nb.gB.toFixed(3)} in certainty-equivalent cash.`;
+  }
+  $("#du-note").textContent = note;
+}
+duSync();
+
+
+// ================= demand by profile =================
+let dmMode = "util";
+function bpSignals(seed) { const R = S.rng(seed), llr = [0]; for (let t = 1; t <= BP_T; t++) llr.push(0.5 + gaussR(R)); return llr; }
+function drawDemandProfiles() {
+  const t = +$("#dp-t").value, qRef = +$("#dp-q").value;
+  $("#dp-t-o").textContent = t; $("#dp-q-o").textContent = qRef.toFixed(2);
+  const llr = bpSignals(bpSeed);
+  const qs = []; for (let q = 0.02; q <= 0.8 + 1e-9; q += 0.01) qs.push(+q.toFixed(2));
+  const rows = [];
+  const ser = PROFILES.map((P, i) => {
+    const pBel = beliefPath(P, llr, bpSeed * 31 + i * 7 + 3, true)[t][1];
+    const phi = P.v.phi[0];
+    const bettor = (q) => ({ p: S.sig((1 - phi) * S.logit(pBel) + phi * S.logit(q)), util: P.util, lam: P.v.lam[0], eps: P.v.eps[0], x0: P.id === "hedge" ? -1 : 0 });
+    const pts = qs.map((q) => [q, demandAt(bettor(q), q)]);
+    rows.push({ P, pBel, x: demandAt(bettor(qRef), qRef) });
+    return { name: P.name, color: P.color, pts };
+  });
+  legend("#dp-legend", ser);
+  lineChart("#dp-chart", { series: ser, x: [0, 0.8], y: [-4.3, 4.3], xlabel: "market price q", ylabel: "contracts bought (+) or sold (−)", vlines: [{ x: qRef, label: "q" }], hlines: [], vfmt: (v) => (v > 0 ? "+" : "") + v.toFixed(2), tipX: (v) => "q = " + v.toFixed(2), aria: "Demand by investor profile" });
+  const U = Object.fromEntries(UTILS);
+  $("#dp-table").innerHTML = `<thead><tr><th>Profile</th><th>Belief p at t=${t}</th><th>Utility</th><th>λ</th><th>ε</th><th>Bet at q = ${qRef.toFixed(2)}</th></tr></thead><tbody>` +
+    rows.map(({ P, pBel, x }) => `<tr><td style="white-space:nowrap"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${P.color};margin-right:8px"></span>${P.name}</td><td class="num">${pBel.toFixed(3)}</td><td>${U[P.util].split(" (")[0]}</td><td class="num">${P.v.lam[0]}</td><td class="num">${P.v.eps[0]}</td><td class="num">${Math.abs(x) < 0.005 ? "no trade" : (x > 0 ? "buys " : "sells ") + Math.abs(x).toFixed(2)}</td></tr>`).join("") + "</tbody>";
+}
+["#dp-t", "#dp-q"].forEach((s) => $(s).addEventListener("input", drawDemandProfiles));
+function setDemandMode(m) {
+  dmMode = m;
+  $("#dm-prof").setAttribute("aria-pressed", String(m === "prof")); $("#dm-util").setAttribute("aria-pressed", String(m === "util"));
+  $("#dm-prof-ui").hidden = m !== "prof"; $("#dm-util-ui").hidden = m !== "util";
+  m === "prof" ? drawDemandProfiles() : drawDemand();
+}
+$("#dm-prof").addEventListener("click", () => setDemandMode("prof"));
+$("#dm-util").addEventListener("click", () => setDemandMode("util"));
+
+// ================= market structures =================
+let msGroup = "low";
+const MS_COLORS = { cda: "var(--s1)", lmsr: "var(--s6)", p2p: "var(--s2)", p2p_tape: "var(--s3)", p2p_gossip: "var(--s5)", slides: "var(--s2)", slides_tape: "var(--s3)", cda_busy: "var(--s1)" };
+function drawMech() {
+  $("#ms-low").setAttribute("aria-pressed", String(msGroup === "low")); $("#ms-high").setAttribute("aria-pressed", String(msGroup === "high"));
+  const rows = PRE.mech.filter((m) => m.grp === msGroup);
+  const ser = rows.map((m) => ({ name: m.name, color: MS_COLORS[m.k], pts: m.price.map((v, j) => [j * 4, v]) }));
+  ser.push({ name: "Full-information value", color: "var(--bench)", dash: true, width: 1.5, pts: [[0, 0.2], [119.9, 0.2], [120, 0.45], [600, 0.45]] });
+  legend("#ms-legend", ser);
+  lineChart("#ms-chart", { series: ser, x: [0, 600], y: [0.1, 0.6], xlabel: "step", vlines: [{ x: 120, label: "news" }], tipX: (v) => "step " + Math.round(v), aria: "Average price by market structure" });
+  $("#ms-table").innerHTML = `<thead><tr><th>Structure</th><th>Traders</th><th>Act per step</th><th>Median t₅₀ (steps)</th><th>Mispricing</th><th>Final − 0.45</th><th>Volume</th></tr></thead><tbody>` +
+    PRE.mech.map((m) => `<tr${m.grp === msGroup ? "" : ' style="opacity:.55"'}><td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${MS_COLORS[m.k]};margin-right:8px"></span>${m.name}</td><td class="num">${m.N}</td><td class="num">${m.active}</td><td class="num">${m.t50}</td><td class="num">${m.mae.toFixed(3)}</td><td class="num">${sgn(m.final, 3)}</td><td class="num">${m.vol.toLocaleString()}</td></tr>`).join("") + "</tbody>";
+}
+$("#ms-low").addEventListener("click", () => { msGroup = "low"; drawMech(); });
+$("#ms-high").addEventListener("click", () => { msGroup = "high"; drawMech(); });
+
+// ---------------- who acts in one step ----------------
+function drawParticipants() {
+  const host = $("#pp-chart"); host.innerHTML = "";
+  const W = Math.max(300, host.clientWidth);
+  const narrow = W < 560, labW = narrow ? 0 : 230;
+  const rowsDef = [
+    { label: "Order book (default)", sub: "80 traders · 3 arrive per step", N: 80, act: 3 },
+    { label: "Peer-to-peer (default)", sub: "80 traders · 2 random pairs per step", N: 80, act: 4, pairs: true },
+    { label: "Your slides' protocol", sub: "90 investors · 45 pairs, everyone, each round", N: 90, act: 90, pairs: true },
+    { label: "Order book, same activity", sub: "90 traders · 45 arrive per step", N: 90, act: 45 },
+  ];
+  const cols = narrow ? 15 : 30, cell = Math.min(16, (W - labW - 8) / cols), r = Math.max(2.5, cell * 0.32);
+  const rowH = (n) => Math.ceil(n / cols) * cell;
+  let H = 6; rowsDef.forEach((d) => (H += (narrow ? 34 : 10) + rowH(d.N) + 14));
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Traders acting in one step under each market structure" }, host);
+  const R = S.rng(5);
+  const typeOf = (k, N) => { const liq = Math.round(N * 0.15), inf = Math.round(N * 0.85 * 0.6); return k < inf ? "inf" : k < N - liq ? "uninf" : "liq"; };
+  const fill = { inf: "var(--s1)", uninf: "var(--s3)", liq: "var(--s2)" };
+  let y = 6;
+  rowsDef.forEach((d) => {
+    if (narrow) {
+      const t = el("text", { x: 0, y: y + 12, style: "fill:var(--fg);font:600 12px var(--f-body)" }, svg); t.textContent = d.label;
+      const s2 = el("text", { x: 0, y: y + 27, style: "fill:var(--muted);font:11px var(--f-body)" }, svg); s2.textContent = d.sub;
+      y += 34;
+    } else {
+      const t = el("text", { x: 0, y: y + 12, style: "fill:var(--fg);font:600 12px var(--f-body)" }, svg); t.textContent = d.label;
+      const s2 = el("text", { x: 0, y: y + 27, style: "fill:var(--muted);font:11px var(--f-body)" }, svg); s2.textContent = d.sub;
+      y += 10;
+    }
+    const idx = Array.from({ length: d.N }, (_, k) => k);
+    for (let k = idx.length - 1; k > 0; k--) { const j = Math.floor(R() * (k + 1)); [idx[k], idx[j]] = [idx[j], idx[k]]; }
+    const active = new Set(idx.slice(0, d.act));
+    for (let k = 0; k < d.N; k++) {
+      const cx = labW + (k % cols) * cell + cell / 2, cy = y + Math.floor(k / cols) * cell + cell / 2 - (narrow ? 0 : 6);
+      const on = active.has(k), ty = typeOf(k, d.N);
+      el("circle", { cx, cy, r, style: on ? `fill:${fill[ty]};stroke:var(--surface);stroke-width:1.5` : `fill:none;stroke:${fill[ty]};stroke-width:1;opacity:.45` }, svg);
+    }
+    y += rowH(d.N) + 14;
+  });
+  $("#pp-legend").innerHTML = [["var(--s1)", "Informed (reads the news)"], ["var(--s3)", "Uninformed"], ["var(--s2)", "Liquidity trader"]]
+    .map(([c, n]) => `<span><i style="background:${c};height:8px;width:8px;border-radius:50%"></i>${n}</span>`).join("");
+}
+
+// ---------- trader circle: replay one traced run, step by step ----------
+const TC_MARKETS = [
+  ["p2p_perfect", "Peer-to-peer: everyone meets each step"],
+  ["p2p_perfect_tape", "Peer-to-peer: everyone meets, public tape"],
+  ["p2p", "Peer-to-peer: 2 random pairs a step"],
+  ["p2p_tape", "Peer-to-peer: 2 random pairs, public tape"],
+  ["cda", "Order book: 3 arrivals a step"],
+  ["lmsr", "Market maker (LMSR): 3 arrivals a step"],
+];
+const TC_MECH = {
+  p2p_perfect: { mech: "p2p", matching: "perfect" }, p2p_perfect_tape: { mech: "p2p_tape", matching: "perfect" },
+  p2p: { mech: "p2p", matching: "random" }, p2p_tape: { mech: "p2p_tape", matching: "random" },
+  cda: { mech: "cda" }, lmsr: { mech: "lmsr" },
+};
+const TC_CTL = [
+  { id: "market", label: "Market", type: "select", opts: TC_MARKETS },
+  { id: "N", label: "Number of traders", min: 20, max: 200, step: 10, d: 0 },
+  { id: "informed", label: "Share who get news", min: 0, max: 1, step: 0.05, d: 2 },
+  { id: "attention", label: "Attention (per step)", min: 0.002, max: 0.15, step: 0.002, d: 3 },
+  { id: "noise", label: "Liquidity-trader share", min: 0, max: 0.6, step: 0.05, d: 2 },
+  { id: "gossip", label: "P2P: chance to share news", min: 0, max: 1, step: 0.05, d: 2 },
+  { id: "seed", label: "Random seed", min: 1, max: 50, step: 1, d: 0 },
+];
+const TC_BASE = { market: "p2p_perfect", N: 80, informed: 0.6, attention: 0.03, noise: 0.15, gossip: 0, seed: 7 };
+const TC_PRESETS = [
+  ["Everyone meets (your protocol)", {}, 1],
+  ["Everyone meets + public tape", { market: "p2p_perfect_tape" }, 1],
+  ["Everyone meets, traders share news", { gossip: 0.3 }, 1],
+  ["2 random pairs a step", { market: "p2p" }, 20],
+  ["Order book", { market: "cda" }, 5],
+  ["Market maker (LMSR)", { market: "lmsr" }, 5],
+];
+const TC_TYPES = [
+  { name: "Informed", color: "var(--s1)" },
+  { name: "Uninformed", color: "var(--s3)" },
+  { name: "Liquidity", color: "var(--s2)" },
+  { name: "Trend", color: "var(--s5)" },
+];
+const tc = { r: null, t: 90, playing: false, started: false, visible: false, focus: -1, trail: 1, speed: 12, acc: 0, last: 0 };
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+$("#tc-controls").innerHTML = TC_CTL.map((c) => c.type === "select"
+  ? `<div class="ctl"><label for="tc-${c.id}">${c.label}</label><select id="tc-${c.id}">${c.opts.map(([v, n]) => `<option value="${v}">${n}</option>`).join("")}</select></div>`
+  : `<div class="ctl"><label for="tc-${c.id}">${c.label} <output id="tc-${c.id}-o"></output></label><input id="tc-${c.id}" type="range" min="${c.min}" max="${c.max}" step="${c.step}"></div>`).join("");
+$("#tc-presets").innerHTML = TC_PRESETS.map(([n], i) => `<button class="chip" id="tcp-${i}" type="button" aria-pressed="${i === 0}">${n}</button>`).join("");
+function tcSet(cfg) { for (const c of TC_CTL) $("#tc-" + c.id).value = cfg[c.id]; }
+function tcGet() { const o = {}; for (const c of TC_CTL) o[c.id] = c.type === "select" ? $("#tc-" + c.id).value : +$("#tc-" + c.id).value; return o; }
+TC_PRESETS.forEach(([, p, trail], i) => $("#tcp-" + i).addEventListener("click", () => {
+  tcSet(Object.assign({}, TC_BASE, p));
+  $("#tc-trail").value = String(trail); tc.trail = trail;
+  document.querySelectorAll("#tc-presets .chip").forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
+  runTC();
+}));
+TC_CTL.forEach((c) => $("#tc-" + c.id).addEventListener("input", () => { document.querySelectorAll("#tc-presets .chip").forEach((b) => b.setAttribute("aria-pressed", "false")); runTC(); }));
+
+function tcType(a) { return a.kind === "noise" ? 2 : a.kind === "trend" ? 3 : a.informed ? 0 : 1; }
+function q95(arr) { if (!arr.length) return 1; const s = arr.slice().sort((a, b) => a - b); return s[Math.floor(0.95 * (s.length - 1))] || 1; }
+
+function runTC() {
+  const ui = tcGet();
+  for (const c of TC_CTL) if (c.type !== "select") $("#tc-" + c.id + "-o").textContent = (+ui[c.id]).toFixed(c.d);
+  const cfg = Object.assign({}, BASE, { N: ui.N, informed: ui.informed, attention: ui.attention, noise: ui.noise, gossip: ui.gossip, seed: ui.seed, trace: true }, TC_MECH[ui.market]);
+  const r = S.simulate(cfg), N = r.cfg.N, T = r.price.length, tr = r.trace;
+  const ty = r.agents.map(tcType);
+  // order around the circle: by type, then by prior bias (neighbours start with similar beliefs)
+  const order = r.agents.map((_, i) => i).sort((a, b) => ty[a] - ty[b] || r.agents[a].bias - r.agents[b].bias);
+  const groups = [...new Set(order.map((i) => ty[i]))];
+  const slot = new Array(N); order.forEach((i, n) => (slot[i] = n + 2 * groups.indexOf(ty[i])));
+  const nSlots = N + 2 * groups.length;
+  const believers = r.agents.map((a, i) => (a.kind === "belief" ? i : -1)).filter((i) => i >= 0);
+  const know = [], avgBel = [];
+  for (let t = 0; t < T; t++) {
+    let k = 0, s = 0;
+    for (const i of believers) { const L = r.agents[i].learnedAt; if (L >= 0 && L <= t) k++; s += tr.bel[t][i]; }
+    know.push(k); avgBel.push(believers.length ? s / believers.length : NaN);
+  }
+  const sizes = [];
+  for (const st of tr.steps) { for (const m of st.m) if (m[2] > 0) sizes.push(m[2]); for (const f of st.f) sizes.push(f[2]); }
+  const absX = []; for (let t = 0; t < T; t += 10) for (let i = 0; i < N; i++) absX.push(Math.abs(tr.pos[t][i]));
+  const book = r.cfg.mech === "cda" || r.cfg.mech === "lmsr";
+  Object.assign(tc, { r, N, T, ty, order, groups, slot, nSlots, believers, know, avgBel, book, maxSize: q95(sizes), maxX: Math.max(0.05, q95(absX)) });
+  if (tc.focus >= N) tc.focus = -1;
+  tc.t = Math.min(tc.t, T - 1);
+  $("#tc-t").max = T - 1;
+  const cnt = (k) => ty.filter((v) => v === k).length;
+  const act = book ? r.cfg.arrivals : r.cfg.matching === "perfect" ? N - (N % 2) : 2 * r.cfg.meetings;
+  $("#tc-who").textContent = `This run: ${N} traders, of whom ${cnt(0)} informed, ${cnt(1)} uninformed, ${cnt(2)} liquidity. ${act} act per step. The news arrives at step ${r.cfg.shockAt}.`;
+  $("#tc-legend").innerHTML = groups.map((k) => `<span><i style="background:${TC_TYPES[k].color};height:9px;width:9px;border-radius:50%"></i>${TC_TYPES[k].name}</span>`).join("")
+    + `<span><i style="background:transparent;height:9px;width:9px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--fg)"></i>Has the news</span>`
+    + `<span><i style="background:var(--accent)"></i>Trade</span>`
+    + (book ? `<span><i class="dash" style="background:var(--muted)"></i>Arrives at the venue</span>` : `<span><i class="dash" style="background:var(--muted)"></i>Met, no trade</span>`)
+    + (book ? "" : `<span><i style="background:var(--s4)"></i>Passed the news</span>`);
+  tcCharts(); tcRender();
+  $("#tc-cap").textContent = tcCaption();
+}
+
+function tcCharts() {
+  const r = tc.r; if (!r) return;
+  const pts = (arr) => arr.map((v, t) => [t, v]).filter((_, t) => t % 2 === 0);
+  const ser = [
+    { name: "Market price", color: "var(--fg)", pts: pts(r.price) },
+    { name: "Average belief (non-liquidity)", color: "var(--s6)", pts: pts(tc.avgBel) },
+    { name: "Truth", color: "var(--muted)", pts: pts(r.value), dash: true, width: 1.5 },
+  ];
+  if (tc.focus >= 0 && r.agents[tc.focus].kind === "belief") ser.push({ name: `Trader ${tc.focus}'s belief`, color: TC_TYPES[tc.ty[tc.focus]].color, pts: pts(r.trace.bel.map((b) => b[tc.focus])), width: 1.5 });
+  legend("#tc-plegend", ser);
+  tc.pc = lineChart("#tc-price", { series: ser, x: [0, tc.T], y: [0, 0.8], height: 200, xlabel: "step", vlines: [{ x: r.cfg.shockAt, label: "news" }], tipX: (v) => "step " + Math.round(v), aria: "Price, average belief and truth over the run" });
+  const kShare = (v) => (100 * v) / Math.max(1, tc.believers.length);
+  tc.kc = lineChart("#tc-know", { series: [{ name: "Have the news", color: "var(--s1)", pts: tc.know.map((v, t) => [t, kShare(v)]).filter((_, t) => t % 2 === 0) }], x: [0, tc.T], y: [0, 100], height: 150, xlabel: "step", vlines: [{ x: r.cfg.shockAt }], tipX: (v) => "step " + Math.round(v), yfmt: (v) => v + "%", vfmt: (v) => Math.round(v) + "%", aria: "Share of traders who have the news" });
+  for (const ch of [tc.pc, tc.kc]) {
+    ch.mark = el("line", { y1: ch.m.t, y2: ch.H - ch.m.b, style: "stroke:var(--accent);stroke-width:1.5;pointer-events:none" }, ch.svg);
+    ch.dot = el("circle", { r: 4, style: "fill:var(--accent);stroke:var(--surface);stroke-width:2;pointer-events:none" }, ch.svg);
+  }
+  tcMarks();
+}
+function tcMarks() {
+  const t = tc.t;
+  [[tc.pc, tc.r.price[t]], [tc.kc, (100 * tc.know[t]) / Math.max(1, tc.believers.length)]].forEach(([ch, v]) => {
+    if (!ch || !ch.mark) return;
+    const x = ch.X(t); ch.mark.setAttribute("x1", x); ch.mark.setAttribute("x2", x);
+    ch.dot.setAttribute("cx", x); ch.dot.setAttribute("cy", ch.Y(Math.max(ch.y0, Math.min(ch.y1, v))));
+  });
+}
+
+function tcPosOf(i, c, rad) { const th = -Math.PI / 2 + (2 * Math.PI * tc.slot[i]) / tc.nSlots; return [c + rad * Math.cos(th), c + rad * Math.sin(th), th]; }
+function tcRender() {
+  const r = tc.r; if (!r) return;
+  const host = $("#tc-circle"), t = tc.t, N = tc.N, tr = r.trace;
+  const W = Math.max(280, Math.min(520, host.clientWidth || 460)), c = W / 2, rad = c - 58, hubR = 17;
+  const rn = N > 130 ? 3 : N > 70 ? 4 : 5;
+  const P = (i) => (i < 0 ? [c, c, 0] : tcPosOf(i, c, rad));
+  const f = tc.focus, touches = (a, b) => f >= 0 && (a === f || b === f);
+  let g = `<svg viewBox="0 0 ${W} ${W}" role="img" aria-label="Traders on a circle and their meetings at step ${t}">`;
+  // group labels
+  for (const k of tc.groups) {
+    const ids = tc.order.filter((i) => tc.ty[i] === k);
+    const mid = (tc.slot[ids[0]] + tc.slot[ids[ids.length - 1]]) / 2, th = -Math.PI / 2 + (2 * Math.PI * mid) / tc.nSlots;
+    const cx = Math.cos(th), x = c + (rad + 30) * cx, y = c + (rad + 30) * Math.sin(th) + 4;
+    g += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${cx > 0.35 ? "start" : cx < -0.35 ? "end" : "middle"}" style="fill:var(--fg2);font:600 11.5px var(--f-body);paint-order:stroke;stroke:var(--surface);stroke-width:3px">${TC_TYPES[k].name}</text>`;
+  }
+  const chord = (a, b) => { const [x1, y1] = P(a), [x2, y2] = P(b); return `M${x1.toFixed(1)},${y1.toFixed(1)} Q${c},${c} ${x2.toFixed(1)},${y2.toFixed(1)}`; };
+  const spoke = (a) => { const [x1, y1] = P(a); return `M${x1.toFixed(1)},${y1.toFixed(1)} L${c},${c}`; };
+  const wOf = (s) => 1 + 3 * Math.sqrt(Math.min(1, s / tc.maxSize));
+  let nTrades = 0, vol = 0, nMeet = 0, nNews = 0;
+  for (let s = Math.max(0, t - tc.trail + 1); s <= t; s++) {
+    const st = tr.steps[s], age = t - s, fade = tc.trail === 1 ? 1 : 0.3 + 0.7 * (1 - age / tc.trail);
+    if (s === t) { nMeet = tc.book ? st.a.length : st.m.length; }
+    if (tc.book) {
+      for (const a of st.a) {
+        const dim = f >= 0 && a !== f;
+        g += `<path d="${spoke(a)}" fill="none" style="stroke:var(--muted)" stroke-width="1" stroke-dasharray="3 4" opacity="${(dim ? 0.15 : 0.6) * fade}"/>`;
+      }
+      // merge fills between the same pair within a step
+      const agg = new Map();
+      for (const [b, se, q] of st.f) { const k = b + "," + se; agg.set(k, (agg.get(k) || 0) + q); }
+      for (const [k, q] of agg) {
+        const [b, se] = k.split(",").map(Number);
+        if (s === t) { nTrades++; vol += q; }
+        const on = touches(b, se), dim = f >= 0 && !on;
+        const d = b < 0 ? spoke(se) : se < 0 ? spoke(b) : chord(b, se);
+        g += `<path d="${d}" fill="none" style="stroke:${on ? "var(--fg)" : "var(--accent)"}" stroke-width="${wOf(q).toFixed(2)}" stroke-linecap="round" opacity="${(dim ? 0.12 : 0.85) * fade}"><title>${b < 0 ? "Market maker" : "Trader " + b} sold ${q.toFixed(2)} to ${se < 0 ? "the market maker" : "trader " + se}</title></path>`;
+      }
+    } else {
+      for (const [a, b, q, px, news] of st.m) {
+        const on = touches(a, b), dim = f >= 0 && !on, d = chord(a, b);
+        if (s === t) { if (q > 0) { nTrades++; vol += q; } if (news) nNews++; }
+        if (q > 0) g += `<path d="${d}" fill="none" style="stroke:${on ? "var(--fg)" : "var(--accent)"}" stroke-width="${wOf(q).toFixed(2)}" stroke-linecap="round" opacity="${(dim ? 0.12 : 0.85) * fade}"><title>Traders ${a} and ${b}: ${q.toFixed(2)} contracts at ${px.toFixed(3)}</title></path>`;
+        else g += `<path d="${d}" fill="none" style="stroke:${on ? "var(--fg)" : "var(--muted)"}" stroke-width="1" stroke-dasharray="3 4" opacity="${(dim ? 0.12 : 0.55) * fade}"><title>Traders ${a} and ${b} met but did not trade</title></path>`;
+        if (news) g += `<path d="${d}" fill="none" style="stroke:var(--s4)" stroke-width="2.5" opacity="${(dim ? 0.2 : 1) * fade}"><title>News passed between traders ${a} and ${b}</title></path>`;
+      }
+    }
+  }
+  if (tc.book) g += `<circle cx="${c}" cy="${c}" r="${hubR}" style="fill:var(--surface);stroke:var(--axis);stroke-width:1.5"/><text x="${c}" y="${c + 4}" text-anchor="middle" style="fill:var(--fg2);font:600 10.5px var(--f-body)">${r.cfg.mech === "lmsr" ? "Maker" : "Book"}</text>`;
+  // position spokes, then dots
+  const pos = tr.pos[t];
+  for (let i = 0; i < N; i++) {
+    const x = pos[i]; if (Math.abs(x) < 0.01) continue;
+    const [px, py, th] = P(i), len = 4 + 14 * Math.min(1, Math.abs(x) / tc.maxX), dir = x > 0 ? 1 : -1;
+    const x0 = px + dir * (rn + 1) * Math.cos(th), y0 = py + dir * (rn + 1) * Math.sin(th);
+    const x1 = px + dir * (rn + 1 + len) * Math.cos(th), y1 = py + dir * (rn + 1 + len) * Math.sin(th);
+    g += `<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" style="stroke:var(--fg2)" stroke-width="1.5" stroke-linecap="round" opacity="${f >= 0 && f !== i ? 0.3 : 0.75}"/>`;
+  }
+  for (let i = 0; i < N; i++) {
+    const [x, y] = P(i), a = r.agents[i], has = a.learnedAt >= 0 && a.learnedAt <= t, big = i === f;
+    g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${big ? rn + 2.5 : rn}" data-i="${i}" style="cursor:pointer;fill:${TC_TYPES[tc.ty[i]].color};${has ? "stroke:var(--fg);stroke-width:2" : "stroke:var(--surface);stroke-width:1"}" opacity="${f >= 0 && !big ? 0.6 : 1}"/>`;
+  }
+  // a transparent ring of hit targets bigger than the dots
+  for (let i = 0; i < N; i++) { const [x, y] = P(i); g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${Math.max(9, rn + 5)}" data-i="${i}" style="fill:transparent;cursor:pointer"/>`; }
+  host.innerHTML = g + `</svg>`;
+  $("#tc-title").textContent = tc.book ? `Who traded at step ${t}` : `Who met at step ${t}`;
+  $("#tc-t").value = t; $("#tc-t-o").textContent = `${t} of ${tc.T - 1}`;
+  const st = [
+    ["Step", `${t}${t >= r.cfg.shockAt ? "" : " (before news)"}`],
+    ["Price / truth", `${r.price[t].toFixed(3)} / ${r.value[t].toFixed(2)}`],
+    ["Have the news", `${tc.know[t]} of ${tc.believers.length}`],
+    ["This step", tc.book ? `${nMeet} arrivals, ${nTrades} fills` : `${nMeet} meetings, ${nTrades} trades${nNews ? `, ${nNews} news` : ""}`],
+  ];
+  $("#tc-stats").innerHTML = st.map(([l, v]) => `<div class="stat"><div class="l">${l}</div><div class="v" style="font-size:1rem">${v}</div></div>`).join("");
+  tcMarks(); tcFocusText();
+}
+function tcInfo(i) {
+  const r = tc.r, a = r.agents[i], t = tc.t, x = r.trace.pos[t][i], b = r.trace.bel[t][i];
+  const news = a.kind === "noise" ? "Trades for its own reasons" : a.learnedAt >= 0 ? (a.learnedAt <= t ? `Has the news since step ${a.learnedAt}${a.informed ? "" : " (from a partner)"}` : `Gets the news at step ${a.learnedAt}`) : "Never gets the news";
+  return { title: `Trader ${i} · ${TC_TYPES[tc.ty[i]].name}`, rows: [
+    ["Belief", a.kind === "belief" ? b.toFixed(3) : "–"],
+    ["Holds", `${x >= 0 ? "+" : "−"}${Math.abs(x).toFixed(2)} contracts`],
+    ["Risk aversion λ", a.lam.toFixed(2)],
+  ], news };
+}
+function tcFocusText() {
+  const box = $("#tc-focus");
+  if (tc.focus < 0) { box.innerHTML = `<p class="cap" style="margin:10px 0 0">Click a trader to follow them: their lines stay bright, their belief joins the price chart, and their trades are listed here.</p>`; return; }
+  const i = tc.focus, info = tcInfo(i), st = tc.r.trace.steps[tc.t];
+  let now = "";
+  if (tc.book) {
+    const fs = st.f.filter((q) => q[0] === i || q[1] === i);
+    now = fs.length ? fs.map(([b, s, q, px]) => (b === i ? `bought ${q.toFixed(2)} from ${s < 0 ? "the market maker" : "trader " + s}` : `sold ${q.toFixed(2)} to ${b < 0 ? "the market maker" : "trader " + b}`) + ` at ${px.toFixed(3)}`).join("; ") : st.a.includes(i) ? "arrived and quoted, no fill" : "did not arrive";
+  } else {
+    const m = st.m.find((q) => q[0] === i || q[1] === i);
+    now = !m ? "did not meet anyone" : `met trader ${m[0] === i ? m[1] : m[0]}: ${m[2] > 0 ? `traded ${m[2].toFixed(2)} at ${m[3].toFixed(3)}` : "no trade"}${m[4] ? ", news passed" : ""}`;
+  }
+  let nT = 0; for (let s = 0; s <= tc.t; s++) { const q = tc.r.trace.steps[s]; nT += tc.book ? q.f.filter((z) => z[0] === i || z[1] === i).length : q.m.filter((z) => (z[0] === i || z[1] === i) && z[2] > 0).length; }
+  box.innerHTML = `<div class="tc-card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b style="font-family:var(--f-display)">${info.title}</b><button class="chip" id="tc-unfocus" type="button">Clear</button></div>
+    <div class="cap" style="margin:2px 0 6px">${info.news}</div>
+    ${info.rows.map(([l, v]) => `<div class="tc-row"><span>${l}</span><b>${v}</b></div>`).join("")}
+    <div class="tc-row"><span>Trades so far</span><b>${nT}</b></div>
+    <p class="cap" style="margin:6px 0 0">At step ${tc.t}: ${now}.</p></div>`;
+  $("#tc-unfocus").addEventListener("click", () => { tc.focus = -1; tcCharts(); tcRender(); });
+}
+$("#tc-circle").addEventListener("pointermove", (ev) => {
+  const i = ev.target.getAttribute && ev.target.getAttribute("data-i");
+  if (i == null) { hideTip(); return; }
+  const info = tcInfo(+i);
+  showTip(`<div class="hd">${info.title}</div>${info.rows.map(([l, v]) => `<div class="row"><span>${l}</span><b>${v}</b></div>`).join("")}<div style="color:var(--muted);margin-top:4px">${info.news}</div>`, ev);
+});
+$("#tc-circle").addEventListener("pointerleave", hideTip);
+$("#tc-circle").addEventListener("click", (ev) => {
+  const i = ev.target.getAttribute && ev.target.getAttribute("data-i");
+  tc.focus = i == null || +i === tc.focus ? -1 : +i;
+  tcCharts(); tcRender();
+});
+
+function tcSetT(t) { tc.t = Math.max(0, Math.min(tc.T - 1, t)); tcRender(); }
+function tcPlay(on) {
+  tc.playing = on; tc.acc = 0; tc.last = 0;
+  $("#tc-play").textContent = on ? "Pause" : "Play";
+  if (on && tc.t >= tc.T - 1) tcSetT(0);
+}
+$("#tc-play").addEventListener("click", () => tcPlay(!tc.playing));
+$("#tc-step").addEventListener("click", () => { tcPlay(false); tcSetT(tc.t + 1); });
+$("#tc-news").addEventListener("click", () => tcSetT(tc.r.cfg.shockAt - 1));
+$("#tc-restart").addEventListener("click", () => tcSetT(0));
+$("#tc-t").addEventListener("input", (e) => { tcPlay(false); tcSetT(+e.target.value); });
+$("#tc-trail").addEventListener("change", (e) => { tc.trail = +e.target.value; tcRender(); });
+$("#tc-speed").addEventListener("change", (e) => { tc.speed = +e.target.value; });
+function tcFrame(ts) {
+  if (tc.playing && tc.visible) {
+    if (tc.last) {
+      tc.acc += ((ts - tc.last) / 1000) * tc.speed;
+      const adv = Math.floor(tc.acc);
+      if (adv > 0) { tc.acc -= adv; tcSetT(tc.t + adv); if (tc.t >= tc.T - 1) tcPlay(false); }
+    }
+    tc.last = ts;
+  } else tc.last = 0;
+  requestAnimationFrame(tcFrame);
+}
+new IntersectionObserver((ents) => {
+  tc.visible = ents[0].isIntersecting;
+  if (tc.visible && !tc.started) { tc.started = true; if (!reduceMotion) tcPlay(true); }
+}, { rootMargin: "0px 0px -20% 0px" }).observe($("#watch"));
+function tcCaption() {
+  const r = tc.r, s0 = r.cfg.shockAt;
+  let pre = 0, post = 0, nPre = 0, nPost = 0;
+  r.trace.steps.forEach((st, t) => {
+    const k = tc.book ? new Set(st.f.map((q) => q[0] + "," + q[1])).size : st.m.filter((m) => m[2] > 0).length;
+    if (t < s0 && t >= s0 - 60) { pre += k; nPre++; } else if (t >= s0 && t < s0 + 60) { post += k; nPost++; }
+  });
+  const half = r.t50 == null ? "never reaches half the news" : `absorbs half the news ${r.t50} steps after it arrives`;
+  const ui = tcGet(), dflt = ui.market === "p2p_perfect" && ui.N === 80 && ui.informed === 0.6 && ui.attention === 0.03 && ui.noise === 0.15 && ui.gossip === 0;
+  const why = dflt ? " Across 12 seeds at these settings the median final price is +0.08 above the truth. With no liquidity traders it ends −0.05, and with traders who ignore the prices they see it ends −0.08, so the overshoot needs both: liquidity trades move private prices, and uninformed traders follow them." : "";
+  return `In this run the market makes ${(pre / nPre).toFixed(1)} trades per step in the 60 steps before the news and ${(post / nPost).toFixed(1)} in the 60 steps after. The price ${half} and ends ${sgn(r.finalGap, 3)} from the truth.${why} Toy model, one seed: change the seed to see run-to-run noise.`;
+}
+tcSet(TC_BASE); tc.trail = 1; $("#tc-trail").value = "1";
+requestAnimationFrame(tcFrame);
+
+function drawAll() { drawPD(); dmMode === "prof" ? drawDemandProfiles() : drawDemand(); drawMech(); drawParticipants(); drawProfileVar(); drawBeliefs(); drawDuel(); drawSim(); tcCharts(); tcRender(); drawLearn(); drawCompare(); drawHeat(); }
+runSim(); runTC(); drawAll();
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawAll, 120); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawHeat);
+new MutationObserver(drawHeat).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+})();
+</script>
+
+</body></html>

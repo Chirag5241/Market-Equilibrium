@@ -11,6 +11,8 @@ An over-the-counter corporate-bond market calibrated to March 2025 Treasury yiel
 | Path | Contents |
 |---|---|
 | `website/` | The static site: `index.html`, the market engine `engine.js`, and recorded LLM results in `data/`. Everything except the recorded LLM runs is computed in the browser. |
+| `website/betting/` | The "Bonds as bets" page: the bond model as a full-information betting market (one default contract, perfect matching, Nash bargaining, competitive-equilibrium benchmark). Hand-written `index.html` plus the engine `fullinfo.js` (runs in Node too). |
+| `website/betting/notes/` | The earlier long notes page (order books, market makers, private news). Built from `research/betting-market/` by `python3 research/betting-market/build.py`. |
 | `website/archive/duration-market/` | The earlier version of the site, built on the no-cash barter market. |
 | `agents/` | LLM experiment harnesses (Azure gpt-6-luna) and their recorded results in `agents/results/`. |
 | `report/` | Report drafts (LaTeX section on the term structure, with a "To review" part) and the model handoff note. |

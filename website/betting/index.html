@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bonds as Bets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&display=swap">
+<script>
+window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]] }, svg: { fontCache: "global", displayAlign: "left" } };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async></script>
+<style>
+:root {
+  --bg: #f7f8f9; --surface: #ffffff; --fg: #14171d; --fg2: #4a5060; --muted: #7b8191;
+  --rule: #e1e4ea; --axis: #c4c8d2; --accent: #1f5fd1; --accent-soft: #e6eefc;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #6250d6;
+  --bench: #14171d;
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #111317; --surface: #191c22; --fg: #e9ebef; --fg2: #b7bcc8; --muted: #878d9b;
+  --rule: #2a2e37; --axis: #3b404b; --accent: #7aa7f5; --accent-soft: #1c2a44;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #9085e9;
+  --bench: #e9ebef; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #111317; --surface: #191c22; --fg: #e9ebef; --fg2: #b7bcc8; --muted: #878d9b;
+  --rule: #2a2e37; --axis: #3b404b; --accent: #7aa7f5; --accent-soft: #1c2a44;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #9085e9;
+  --bench: #e9ebef; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { scroll-padding-top: 64px; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 400 16px/1.6 var(--f-body);
+  padding: 0 max(16px, env(safe-area-inset-right, 0px)) 64px max(16px, env(safe-area-inset-left, 0px)); }
+.wrap { max-width: 1080px; margin: 0 auto; }
+.col { max-width: 720px; }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; letter-spacing: -0.01em; }
+h1 { font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.08; margin: 0 0 12px; font-weight: 700; }
+h2 { font-size: 1.55rem; line-height: 1.2; margin: 0 0 10px; font-weight: 600; }
+h3 { font-size: 1.05rem; margin: 18px 0 6px; font-weight: 600; }
+p { margin: 0 0 14px; }
+a { color: var(--accent); }
+.eyebrow { font: 500 0.75rem/1 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+header.top { padding-block: 44px 24px; border-bottom: 1px solid var(--rule); }
+.lede { font-size: 1.1rem; color: var(--fg2); max-width: 720px; }
+nav.toc { display: flex; flex-wrap: wrap; gap: 6px 18px; padding-block: 14px; font-size: 0.9rem; }
+nav.toc a { color: var(--fg2); text-decoration: none; border-bottom: 1px solid var(--rule); }
+nav.toc a:hover { color: var(--accent); border-color: var(--accent); }
+section { padding-block: 36px 8px; border-top: 1px solid var(--rule); }
+.sec-head { display: flex; gap: 14px; align-items: baseline; }
+.sec-head .num { font: 500 0.85rem var(--f-mono); color: var(--muted); }
+.note { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; color: var(--fg2); margin: 14px 0; }
+.fig { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 16px; margin: 18px 0; min-width: 0; }
+.fig-title { font: 600 0.95rem var(--f-display); margin: 0 0 2px; }
+.fig-sub { color: var(--fg2); font-size: 0.86rem; margin: 0 0 10px; }
+.cap { color: var(--fg2); font-size: 0.88rem; margin: 10px 0 0; }
+.chart { width: 100%; position: relative; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.82rem; color: var(--fg2); margin: 4px 0 6px; }
+.legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+.legend i.dot { width: 9px; height: 9px; border-radius: 50%; }
+.legend i.sq { width: 9px; height: 9px; border-radius: 1px; }
+.legend i.dash { background: repeating-linear-gradient(90deg, var(--bench) 0 4px, transparent 4px 7px) !important; }
+.legend i.band { height: 10px; opacity: 0.25; }
+.tip { position: fixed; pointer-events: none; z-index: 20; background: var(--surface); color: var(--fg);
+  border: 1px solid var(--rule); border-radius: 6px; padding: 8px 10px; font-size: 0.8rem; line-height: 1.45;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.12); min-width: 150px; max-width: 260px; }
+.tip .row { display: flex; justify-content: space-between; gap: 14px; font-variant-numeric: tabular-nums; }
+.tip .row i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+.tip .hd { color: var(--muted); font-family: var(--f-mono); margin-bottom: 4px; }
+.tbl-wrap { overflow-x: auto; margin: 16px 0; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font: 600 0.76rem var(--f-mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+.controls { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px 18px; margin: 6px 0 12px; }
+.ctl { min-width: 0; }
+.ctl label { display: flex; justify-content: space-between; gap: 8px; font-size: 0.8rem; color: var(--fg2); margin-bottom: 2px; }
+.ctl label output { font-family: var(--f-mono); color: var(--fg); }
+.ctl.check label { justify-content: flex-start; align-items: center; margin-top: 18px; cursor: pointer; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+input[type=checkbox] { accent-color: var(--accent); }
+select, input[type=number] { width: 100%; font: inherit; font-size: 0.88rem; padding: 5px 8px; border-radius: 5px; border: 1px solid var(--rule); background: var(--surface); color: var(--fg); }
+button.chip { font: 500 0.82rem var(--f-body); border: 1px solid var(--rule); background: var(--bg); color: var(--fg); border-radius: 999px; padding: 5px 14px; cursor: pointer; }
+button.chip:hover { border-color: var(--accent); color: var(--accent); }
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 8px 0 12px; }
+.stat { border: 1px solid var(--rule); border-radius: 6px; padding: 8px 12px; min-width: 0; }
+.stat .l { font-size: 0.75rem; color: var(--muted); }
+.stat .v { font: 600 1.2rem var(--f-display); font-variant-numeric: tabular-nums; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.grid2 > * { min-width: 0; }
+.bettor { border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px 4px; }
+.bettor h3 { margin: 0 0 6px; font-size: 0.95rem; }
+.bettor .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.play { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin: 4px 0 8px; }
+.play .ctl { flex: 1 1 240px; }
+.circle svg { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto; overflow: visible; }
+ul.ans { padding-left: 20px; } ul.ans li { margin-bottom: 10px; }
+details.formulas { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; margin: 18px 0; }
+details.formulas > summary { cursor: pointer; padding: 12px 16px; font: 600 0.95rem var(--f-display); list-style: none; display: flex; align-items: center; gap: 10px; }
+details.formulas > summary::-webkit-details-marker { display: none; }
+details.formulas > summary::before { content: "▸"; color: var(--muted); display: inline-block; transition: transform .15s; }
+details.formulas[open] > summary::before { transform: rotate(90deg); }
+details.formulas > summary span { font: 400 0.85rem var(--f-body); color: var(--muted); }
+details.formulas .body { padding: 0 16px 14px; }
+details.formulas .body > p, details.formulas .body li { font-size: 0.92rem; }
+.math { overflow-x: auto; overflow-y: hidden; padding: 2px 0; margin: 4px 0 10px; }
+details.formulas td .math { margin: 0; }
+mjx-container[display="true"] { margin: 0.4em 0 !important; }
+details.formulas table { table-layout: fixed; }
+details.formulas th:first-child, details.formulas td:first-child { white-space: normal; width: 8.5em; }
+details.formulas td { font-weight: 400; }
+details.formulas td:first-child { font-weight: 600; }
+footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 0.85rem; }
+nav.site { position: sticky; top: 0; z-index: 15; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))) calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+  padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
+  background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule); }
+nav.site .in { max-width: 1080px; margin: 0 auto; display: flex; align-items: center; gap: 18px; height: 52px; }
+nav.site .brand { font: 700 15px var(--f-display); color: var(--fg); text-decoration: none; white-space: nowrap; }
+nav.site .links { display: flex; gap: 4px; margin-left: auto; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+nav.site .links a { color: var(--fg2); text-decoration: none; font-size: 13px; padding: 6px 10px; border-radius: 6px; white-space: nowrap; }
+nav.site .links a:hover { background: var(--bg); color: var(--fg); }
+nav.site .links a[aria-current] { color: var(--fg); background: var(--bg); box-shadow: inset 0 -2px 0 var(--accent); }
+@media (max-width: 760px) {
+  .grid2 { grid-template-columns: minmax(0, 1fr); }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) { nav.site .brand { display: none; } nav.site .links { margin-left: 0; } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<nav class="site" aria-label="Site">
+  <div class="in">
+    <a class="brand" href="../">Equilibrium After Shocks</a>
+    <div class="links"><a href="../">Bond market</a><a href="./" aria-current="page">Bonds as bets</a><a href="notes/">Long notes</a></div>
+  </div>
+</nav>
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">CS580 · The bond market as a betting market</div>
+  <h1>Bonds as bets</h1>
+  <p class="lede">Take the bond market from the main page and swap the six bonds for one contract that pays 1 if the issuer defaults. Keep the rest: fixed bettor profiles, full information, everyone paired up each round, Nash bargaining. Then give the market news and see where it settles.</p>
+  <nav class="toc" aria-label="Contents"><a href="#truth">No ground truth</a><a href="#fit">How the bond model fits</a><a href="#bettors">The bettors</a><a href="#meeting">One meeting</a><a href="#market">The market</a><a href="#answers">What we learn</a></nav>
+</header>
+
+<section id="truth">
+  <div class="sec-head"><span class="num">01</span><h2>A bet ends at 0 or 1. So what is the right price?</h2></div>
+  <div class="col">
+    <p>The contract settles at 1 if the issuer defaults and 0 if it does not. Before then there is no correct price to check against: a price of 0.3 is not wrong if the default happens, just as a 30% forecast is not wrong when it rains.</p>
+    <p class="note"><b>What the earlier simulations compared against.</b> The long notes page drew a "truth" line at 0.45. That was an assumption: we decided the news meant a 45% chance of default and drew the informed traders' beliefs around it. The market never sees that number. The comparison only makes sense if there is one objective probability and the question is whether the price finds it.</p>
+    <p>Here the bettors keep fixed beliefs that differ, as the bond investors keep fixed preferences. There is no single probability for the price to find. The benchmark is the one the bond model already uses, its terminal state: the <b>competitive equilibrium</b>. That is the single price \(q^*\) at which every bettor's best bet, added up, is zero, because every contract bought is sold by someone. At \(q^*\) every bettor values one more contract at exactly \(q^*\), so no pair can gain by trading. The question is whether pairwise Nash bargaining gets the market there, and how fast.</p>
+    <p>\(q^*\) is the market's consensus given who is in it, not the truth. With CARA bettors it is a risk-tolerance-weighted average of beliefs in log-odds; with log (Kelly) bettors it is a wealth-weighted average of beliefs. Checking forecasts against outcomes is a separate question that needs many resolved contracts.</p>
+  </div>
+</section>
+
+<section id="fit">
+  <div class="sec-head"><span class="num">02</span><h2>How the bond model carries over</h2></div>
+  <div class="col">
+    <p>Almost everything maps one to one. With mean–variance utility the betting market <i>is</i> the bond model with a single asset: the bond model's utility is \(c\,x - b\,x^2\), and a mean–variance bettor holding \(x\) contracts has \(c = p\), its belief, and \(b = \lambda\,p(1-p)/2\). Six bonds would be six copies, because the bond model's utility adds up bond by bond and each bond's market clears on its own.</p>
+  </div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th></th><th>Bond model (main page)</th><th>Betting model (this page)</th></tr></thead>
+    <tbody>
+      <tr><td>What is traded</td><td>Six corporate bonds in fixed supply, plus cash</td><td>One contract paying 1 on default, plus cash. Zero net supply: every contract bought is sold</td></tr>
+      <tr><td>People</td><td>90 investors in three groups of 30 (short, medium, long preferred maturity)</td><td>90 bettors in three groups of 30 (optimists, middle, pessimists about default)</td></tr>
+      <tr><td>Preferences</td><td>Quadratic: expected payoff plus maturity bonus, minus risk aversion × variance</td><td>Mean–variance in the contract, as above. Five other utilities change only the curvature</td></tr>
+      <tr><td>Why anyone trades</td><td>Different risk aversion and maturity preferences</td><td>Different beliefs, and hedging: a bondholder loses if the issuer defaults, so wants to buy the contract</td></tr>
+      <tr><td>Information</td><td>Full: both sides of a meeting know each other's utility</td><td>Full: both sides know each other's belief, utility and holdings. Beliefs stay fixed; nobody updates on the other's belief</td></tr>
+      <tr><td>Meeting</td><td>Each round a random perfect matching. Each pair trades the bundle that maximises their joint gain; cash splits the gain equally (Nash bargaining)</td><td>Same</td></tr>
+      <tr><td>Starting point</td><td>The pre-shock equilibrium holdings</td><td>The pre-news equilibrium positions</td></tr>
+      <tr><td>Shock</td><td>Risk aversion \(\lambda \times 3\) or \(\div 3\) for 10%, 50% or 90% of investors, or a higher default hazard for everyone</td><td>The same risk-aversion shock, or news that moves every bettor's belief (like the hazard shock), by a different amount for each bettor</td></tr>
+      <tr><td>Benchmark</td><td>Terminal state: one price per bond that clears its supply</td><td>Competitive equilibrium: one price \(q^*\) that clears the contract</td></tr>
+      <tr><td>Score</td><td>Share of the possible welfare gain captured</td><td>Same, with welfare in money (certainty equivalents)</td></tr>
+      <tr><td>Limits</td><td>No short sales</td><td>Short sales allowed, fully collateralised: wealth of 10 must cover the worst case</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="bettors">
+  <div class="sec-head"><span class="num">03</span><h2>The bettors</h2></div>
+  <div class="col">
+    <p>A bettor's profile is fixed: a belief \(p\) that the issuer defaults, a utility, a risk aversion \(\lambda\), wealth of 10, and possibly the bond itself, which acts like being short one contract. "Bets optimally" means: at any price, the bettor holds the position that maximises its expected utility under its own belief. That gives a demand curve. The chart shows it for six utilities holding the same belief.</p>
+  </div>
+  <div class="fig">
+    <div class="fig-title">Six utilities, one belief: the best bet at each market price</div>
+    <div class="fig-sub">Contracts bought (+) or sold (−) from the starting position. \(\lambda\) is matched across utilities, so they agree on small bets near the belief.</div>
+    <div class="controls">
+      <div class="ctl"><label for="d-p"><span>Belief \(p\)</span><output id="d-p-o"></output></label><input id="d-p" type="range" min="0.05" max="0.95" step="0.01" value="0.4"></div>
+      <div class="ctl"><label for="d-lam"><span>Risk aversion \(\lambda\)</span><output id="d-lam-o"></output></label><input id="d-lam" type="range" min="0.3" max="4" step="0.1" value="1"></div>
+      <div class="ctl check"><label><input type="checkbox" id="d-bond">&nbsp;Holds the bond (short one contract)</label></div>
+    </div>
+    <div class="legend" id="d-legend"></div>
+    <div class="chart" id="d-chart"></div>
+    <p class="cap" id="d-cap"></p>
+  </div>
+  <details class="formulas">
+    <summary>The utility formulas <span>six utilities, as certainty equivalents</span></summary>
+    <div class="body">
+      <p>A bettor with belief \(p\) holds \(y\) contracts and has a cash change \(m\). Starting wealth is 10, so wealth is</p>
+      <div class="math">\[ \begin{aligned} Y &= 10 + m + y && \text{if the issuer defaults} \\ N &= 10 + m && \text{if it doesn't} \end{aligned} \]</div>
+      <p>A bondholder starts at \(y = -1\): it loses 1 on default. Each utility is written as a <b>certainty equivalent</b> (CE): the sure cash amount the bettor values the same as its risky position, so every utility is in cash units.</p>
+      <div class="tbl-wrap" style="margin:8px 0 12px"><table>
+        <thead><tr><th>Utility</th><th>Certainty equivalent</th></tr></thead>
+        <tbody>
+          <tr><td>Mean–variance <span style="font-weight:400;color:var(--muted)">(market default)</span></td><td><div class="math">\[ \begin{aligned} \mathrm{CE} &= \mathbb{E}[W] - \tfrac{\lambda}{2}\operatorname{Var}[W] \\ &= 10 + m + p\,y - \tfrac{\lambda}{2}\,p(1-p)\,y^2 \end{aligned} \]</div>The bond model's \(c\,x - b\,x^2\) plus cash, with \(c = p\) and \(b = \lambda p(1-p)/2\).</td></tr>
+          <tr><td>CARA</td><td><div class="math">\[ \mathrm{CE} = -\frac{1}{\lambda}\ln\!\big(p\,e^{-\lambda Y} + (1-p)\,e^{-\lambda N}\big) \]</div></td></tr>
+          <tr><td>Kelly-type (CRRA)</td><td><div class="math">\[ \mathrm{CE} = \big(p\,Y^{1-\gamma} + (1-p)\,N^{1-\gamma}\big)^{\frac{1}{1-\gamma}} \]</div>with \(\gamma = 10\lambda\). At \(\gamma = 1\) this is log utility, \(\mathrm{CE} = Y^{p}N^{1-p}\).</td></tr>
+          <tr><td>Brier bet</td><td><div class="math">\[ \mathrm{CE} = \mathbb{E}[W] - \tfrac{\lambda}{8}\,y^2 \]</div></td></tr>
+          <tr><td>Prospect theory</td><td>Gains and losses \(g\) are measured from the starting wealth of 10:
+            <div class="math">\[ v(g) = \begin{cases} \dfrac{1 - e^{-\lambda g}}{\lambda} & g \ge 0 \\[6pt] -2.25\,\dfrac{e^{-\lambda g} - 1}{\lambda} & g < 0 \end{cases} \]</div>
+            Probabilities are reweighted:
+            <div class="math">\[ w(p) = \frac{p^{0.61}}{\big(p^{0.61} + (1-p)^{0.61}\big)^{1/0.61}} \]</div>
+            <div class="math">\[ \begin{aligned} \mathrm{CE} = 10 + v^{-1}\big(&w(p)\,v(Y-10) \\ &+ w(1-p)\,v(N-10)\big) \end{aligned} \]</div></td></tr>
+          <tr><td>Risk-neutral</td><td>\(\mathrm{CE} = \mathbb{E}[W]\), with the position capped at \(|y| \le 3\) contracts</td></tr>
+        </tbody>
+      </table></div>
+      <p>In the market each bettor's \(\lambda\) is drawn from \(U(0.5,\,1.5)\). Three things to know:</p>
+      <ul class="ans">
+        <li><b>\(\lambda\) is matched across utilities, so the "Kelly" bettor is not really Kelly.</b> CRRA's \(\gamma = 10\lambda\) gives every utility the same risk aversion at the starting wealth, so they agree on small bets. With \(\lambda\) around 1 that makes \(\gamma\) about 10, far more cautious than true Kelly (\(\gamma = 1\), which is \(\lambda = 0.1\)).</li>
+        <li><b>The equal split is exact Nash bargaining for four of the six.</b> A pair picks the trade size that maximises their combined CE gain, and the payment gives both sides equal gains. For mean–variance, CARA, Brier and risk-neutral, cash adds to the CE one for one, so this is Nash bargaining with transferable utility, as in the bond model. For CRRA and prospect theory it is an approximation: equal cash gains, not the maximum of the product of the two utility gains.</li>
+        <li><b>Bettors weigh outcomes by their own belief \(p\), which never changes.</b> There is no objective probability anywhere in these formulas.</li>
+      </ul>
+    </div>
+  </details>
+</section>
+
+<section id="meeting">
+  <div class="sec-head"><span class="num">04</span><h2>One meeting: Nash bargaining between two bettors</h2></div>
+  <div class="col">
+    <p>Each bettor has a <b>reservation price</b>: what one more contract is worth to them in cash, given their belief, utility and current position. If A's is higher than B's, a trade helps both. With full information the pair can compute the best trade: B sells A the number of contracts that makes their reservation prices meet, which maximises the joint gain, and the cash payment splits that gain equally. This is the same rule as a bond meeting on the main page.</p>
+  </div>
+  <div class="fig">
+    <div class="grid2" id="m-ctl"></div>
+    <div class="stats" id="m-stats" style="margin-top:14px"></div>
+    <div class="fig-title">Reservation prices before and after the trade</div>
+    <div class="legend" id="m-legend"></div>
+    <div class="chart" id="m-chart"></div>
+    <p class="cap" id="m-cap"></p>
+  </div>
+</section>
+
+<section id="market">
+  <div class="sec-head"><span class="num">05</span><h2>The market: everyone meets every round</h2></div>
+  <div class="col">
+    <p>90 bettors start at the pre-news equilibrium, where nobody wants to trade. Then the shock hits, and each round every bettor is paired with another at random and the pair Nash-bargains as above, trading only if each side gains at least a millionth of a unit of cash. The dashed line is the new competitive equilibrium \(q^*\), computed directly; the market never sees it.</p>
+  </div>
+  <div class="fig">
+    <div class="controls" id="k-controls"></div>
+    <div class="stats" id="k-stats"></div>
+    <div class="grid2">
+      <div>
+        <div class="fig-title">Price each round</div>
+        <div class="legend" id="k-plegend"></div>
+        <div class="chart" id="k-price"></div>
+      </div>
+      <div>
+        <div class="fig-title">Share of the possible gain captured</div>
+        <div class="fig-sub" style="margin:2px 0 6px">Welfare gained so far, as a share of the gain at the competitive equilibrium (or of the market's final gain, if that is larger).</div>
+        <div class="chart" id="k-gain"></div>
+      </div>
+    </div>
+    <p class="cap" id="k-cap"></p>
+  </div>
+  <div class="fig">
+    <div class="fig-title" id="c-title">Who traded</div>
+    <div class="fig-sub">Dots are bettors, grouped around the circle and ordered by belief after the news. Squares hold the bond. Orange rings mark bettors hit by a risk-aversion shock. A solid line is a trade, thicker for more contracts; a dashed line is a meeting with no trade. Hover a dot for the bettor's profile.</div>
+    <div class="play">
+      <button class="chip" id="c-play" type="button">Play</button>
+      <div class="ctl"><label for="c-t">Round <output id="c-t-o"></output></label><input id="c-t" type="range" min="1" max="40" step="1" value="1"></div>
+    </div>
+    <div class="legend" id="c-legend"></div>
+    <div class="circle" id="c-circle"></div>
+  </div>
+</section>
+
+<section id="answers">
+  <div class="sec-head"><span class="num">06</span><h2>What we learn</h2></div>
+  <div class="col">
+    <h3>Does Nash bargaining work for bets?</h3>
+    <p>Yes, under four conditions:</p>
+    <ul class="ans">
+      <li><b>Different reservation prices.</b> A pair gains from trading exactly when they value the contract differently, because of different beliefs, risk aversion or hedging needs.</li>
+      <li><b>Full information.</b> Both sides know both profiles, so they can compute the trade size that maximises the joint gain, as in the bond model.</li>
+      <li><b>Something that limits the bet.</b> Two risk-neutral bettors who disagree would bet without limit. Risk aversion, a cap, or the collateral rule stops that.</li>
+      <li><b>Collateral.</b> Each side must be able to pay in the worst case, so bets are limited by wealth.</li>
+    </ul>
+    <h3>What the market does</h3>
+    <ul class="ans" id="ans-results"></ul>
+    <h3>The strong assumption</h3>
+    <p>Fixed beliefs under full information mean the bettors agree to disagree. If instead they shared a common prior and differed only in what they had seen, telling each other everything would make their beliefs identical, and the only trades left would be hedging (the no-trade theorem of Milgrom and Stokey, 1982). Fixed, different beliefs are what keep this market trading. Dropping full information is the next step: bettors see only their own profile and have to infer others' from offers, as in the main page's private-information runs.</p>
+  </div>
+</section>
+
+<footer>The earlier, longer version of this page, with order books, market makers and private news, is kept under <a href="notes/">Long notes</a>. The simulation runs in your browser from <a href="fullinfo.js">fullinfo.js</a>.</footer>
+</div>
+
+<script src="fullinfo.js"></script>
+<script>
+(function () {
+"use strict";
+const BM = window.BetMarket;
+const $ = (s) => document.querySelector(s);
+const NS = "http://www.w3.org/2000/svg";
+const fmt = (v, d = 3) => (v == null || !isFinite(v) ? "–" : v.toFixed(d));
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true; document.body.appendChild(tip);
+function showTip(html, ev) {
+  tip.innerHTML = html; tip.hidden = false;
+  const r = tip.getBoundingClientRect(); let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - 14;
+  if (y + r.height > innerHeight - 8) y = ev.clientY - r.height - 14;
+  tip.style.left = Math.max(8, x) + "px"; tip.style.top = Math.max(8, y) + "px";
+}
+const hideTip = () => { tip.hidden = true; };
+// Typeset LaTeX in content that the page writes after load.
+function tex(...els) { const M = window.MathJax; if (!M || !M.startup || !M.startup.promise) return; M.startup.promise.then(() => { M.typesetClear(els); return M.typesetPromise(els); }).catch(() => {}); }
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function txt(parent, x, y, s, attrs) { const t = el("text", Object.assign({ x, y, fill: "var(--muted)", "font-size": 11, "font-family": "var(--f-body)" }, attrs || {}), parent); t.textContent = s; return t; }
+const legend = (host, items) => { $(host).innerHTML = items.map(([name, color, kind]) => `<span><i class="${kind || ""}" style="background:${color}"></i>${esc(name)}</span>`).join(""); };
+
+// ---------- generic line chart with crosshair tooltip ----------
+function lineChart(host, o) {
+  const node = $(host); node.innerHTML = "";
+  const W = Math.max(280, node.clientWidth || 600), H = o.height || 250;
+  const m = { l: 46, r: 14, t: 10, b: 38 };
+  const X = (v) => m.l + ((v - o.x[0]) / (o.x[1] - o.x[0])) * (W - m.l - m.r);
+  const Y = (v) => m.t + (1 - (v - o.y[0]) / (o.y[1] - o.y[0])) * (H - m.t - m.b);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": o.aria || "" }, node);
+  const nt = o.yticks || 5;
+  for (let k = 0; k <= nt; k++) {
+    const v = o.y[0] + ((o.y[1] - o.y[0]) * k) / nt;
+    el("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: "var(--rule)", "stroke-width": 1 }, svg);
+    txt(svg, m.l - 6, Y(v) + 4, (o.yfmt || ((u) => u.toFixed(2)))(v), { "text-anchor": "end" });
+  }
+  const xt = o.xticks || 5;
+  for (let k = 0; k <= xt; k++) { const v = o.x[0] + ((o.x[1] - o.x[0]) * k) / xt; txt(svg, X(v), H - m.b + 16, (o.xfmt || ((u) => +u.toFixed(2)))(v), { "text-anchor": "middle" }); }
+  el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: "var(--axis)" }, svg);
+  if (o.xlabel) txt(svg, (m.l + W - m.r) / 2, H - 4, o.xlabel, { "text-anchor": "middle" });
+  if (o.ylabel) txt(svg, 12, m.t + (H - m.t - m.b) / 2, o.ylabel, { "text-anchor": "middle", transform: `rotate(-90 12 ${m.t + (H - m.t - m.b) / 2})` });
+  if (o.zero) el("line", { x1: m.l, x2: W - m.r, y1: Y(0), y2: Y(0), stroke: "var(--axis)", "stroke-width": 1 }, svg);
+  for (const b of o.bands || []) {
+    const pts = b.pts.filter((p) => p[1] != null);
+    if (pts.length < 2) continue;
+    const d = pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1)).join("") + pts.slice().reverse().map((p) => "L" + X(p[0]).toFixed(1) + "," + Y(p[2]).toFixed(1)).join("") + "Z";
+    el("path", { d, fill: b.color, opacity: 0.18, stroke: "none" }, svg);
+  }
+  for (const h of o.hlines || []) {
+    el("line", { x1: m.l, x2: W - m.r, y1: Y(h.y), y2: Y(h.y), stroke: h.color || "var(--bench)", "stroke-width": 1.5, "stroke-dasharray": h.dash || "5 4" }, svg);
+    if (h.label) txt(svg, W - m.r - 4, Y(h.y) - 5, h.label, { "text-anchor": "end", fill: "var(--fg2)" });
+  }
+  for (const v of o.vlines || []) {
+    el("line", { x1: X(v.x), x2: X(v.x), y1: m.t, y2: H - m.b, stroke: "var(--bench)", "stroke-width": 1.2, "stroke-dasharray": "4 4" }, svg);
+    if (v.label) txt(svg, X(v.x) + 4, m.t + 10, v.label, { fill: "var(--fg2)" });
+  }
+  for (const s of o.series) {
+    let d = "", pen = false;
+    for (const p of s.pts) { if (p[1] == null) { pen = false; continue; } d += (pen ? "L" : "M") + X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1); pen = true; }
+    el("path", { d, fill: "none", stroke: s.color, "stroke-width": s.width || 2, "stroke-linejoin": "round", "stroke-linecap": "round", "stroke-dasharray": s.dash || "" }, svg);
+    if (s.dots) for (const p of s.pts) if (p[1] != null) el("circle", { cx: X(p[0]), cy: Y(p[1]), r: 3.5, fill: s.color, stroke: "var(--surface)", "stroke-width": 1.5 }, svg);
+  }
+  // hover layer
+  const xs = o.series[0].pts.map((p) => p[0]);
+  const cross = el("line", { y1: m.t, y2: H - m.b, stroke: "var(--muted)", "stroke-width": 1, visibility: "hidden" }, svg);
+  const hit = el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent" }, svg);
+  const pick = (ev) => {
+    const r = svg.getBoundingClientRect(), px = ((ev.clientX - r.left) / r.width) * W;
+    const v = o.x[0] + ((px - m.l) / (W - m.l - m.r)) * (o.x[1] - o.x[0]);
+    let k = 0; for (let i = 1; i < xs.length; i++) if (Math.abs(xs[i] - v) < Math.abs(xs[k] - v)) k = i;
+    return k;
+  };
+  const move = (ev) => {
+    const k = pick(ev); cross.setAttribute("x1", X(xs[k])); cross.setAttribute("x2", X(xs[k])); cross.setAttribute("visibility", "visible");
+    const rows = o.series.filter((s) => !s.noTip).map((s) => `<div class="row"><span><i style="background:${s.color}"></i>${esc(s.name)}</span><b>${(o.vfmt || fmt)(s.pts[k] ? s.pts[k][1] : null)}</b></div>`).join("");
+    const extra = o.tipExtra ? o.tipExtra(k) : "";
+    showTip(`<div class="hd">${esc((o.tipX || ((u) => u))(xs[k]))}</div>${rows}${extra}`, ev);
+  };
+  hit.addEventListener("pointermove", move);
+  hit.addEventListener("pointerleave", () => { cross.setAttribute("visibility", "hidden"); hideTip(); });
+  return { svg, X, Y };
+}
+
+// ---------- 03: six utilities, one belief ----------
+const UCOL = { meanvar: "var(--s1)", cara: "var(--s2)", crra: "var(--s3)", brier: "var(--s4)", prospect: "var(--s5)", neutral: "var(--s6)" };
+function drawDemand() {
+  const p = +$("#d-p").value, lam = +$("#d-lam").value, y0 = $("#d-bond").checked ? -1 : 0;
+  $("#d-p-o").textContent = p.toFixed(2); $("#d-lam-o").textContent = lam.toFixed(1);
+  const qs = []; for (let q = 0.02; q <= 0.981; q += 0.01) qs.push(+q.toFixed(2));
+  const series = BM.UTIL_KEYS.map((u) => {
+    const b = { u, p, lam };
+    return { name: BM.UTILS[u].name, color: UCOL[u], pts: qs.map((q) => [q, Math.max(-4, Math.min(4, BM.demand(b, y0, 0, q)))]) };
+  });
+  legend("#d-legend", series.map((s) => [s.name, s.color]));
+  lineChart("#d-chart", { series, x: [0, 1], y: [-4, 4], yticks: 4, zero: true, xlabel: "market price", ylabel: "contracts bought (+) or sold (−)",
+    vlines: [{ x: p, label: "belief" }], vfmt: (v) => (v > 0 ? "+" : "") + fmt(v, 2), yfmt: (v) => (v > 0 ? "+" : "") + v.toFixed(0), tipX: (q) => "price " + q.toFixed(2), aria: "Demand curves for six utilities" });
+  const pt = BM.UTIL_KEYS.map((u) => BM.resv({ u, p, lam }, y0, 0));
+  $("#d-cap").textContent = y0 === 0
+    ? `Every curve crosses zero at the belief, ${p.toFixed(2)}: at that price no bettor wants to bet. Below it they buy, above it they sell. The risk-neutral bettor jumps straight to its cap. Prospect theory has a band around its belief where it does not bet at all, because a loss hurts 2.25 times as much as an equal gain. The others differ in how fast the bet grows away from the belief.`
+    : `Holding the bond means losing if the issuer defaults, so every bettor except the risk-neutral one now buys some contracts as insurance even at prices above its belief. The mean–variance bettor's curve now crosses zero at ${fmt(pt[0], 2)} instead of ${p.toFixed(2)}. Hedging is a reason to trade that does not need any disagreement.`;
+}
+["#d-p", "#d-lam", "#d-bond"].forEach((s) => $(s).addEventListener("input", drawDemand));
+
+// ---------- 04: one meeting ----------
+const MB = { A: { p: 0.4, u: "meanvar", lam: 1, bond: false }, B: { p: 0.2, u: "meanvar", lam: 1, bond: false } };
+function meetingControls() {
+  $("#m-ctl").innerHTML = ["A", "B"].map((s) => `
+    <div class="bettor"><h3>Bettor ${s}</h3><div class="controls">
+      <div class="ctl"><label for="m${s}-p"><span>Belief \\(p\\)</span><output id="m${s}-p-o"></output></label><input id="m${s}-p" type="range" min="0.05" max="0.95" step="0.01" value="${MB[s].p}"></div>
+      <div class="ctl"><label for="m${s}-lam"><span>Risk aversion \\(\\lambda\\)</span><output id="m${s}-lam-o"></output></label><input id="m${s}-lam" type="range" min="0.3" max="4" step="0.1" value="${MB[s].lam}"></div>
+      <div class="ctl"><label for="m${s}-u">Utility</label><select id="m${s}-u">${BM.UTIL_KEYS.map((u) => `<option value="${u}"${u === MB[s].u ? " selected" : ""}>${BM.UTILS[u].name}</option>`).join("")}</select></div>
+      <div class="ctl check"><label><input type="checkbox" id="m${s}-bond"${MB[s].bond ? " checked" : ""}>&nbsp;Holds the bond</label></div>
+    </div></div>`).join("");
+  tex($("#m-ctl"));
+  for (const s of ["A", "B"]) for (const k of ["p", "lam", "u", "bond"]) $(`#m${s}-${k}`).addEventListener("input", (e) => { MB[s][k] = k === "u" ? e.target.value : k === "bond" ? e.target.checked : +e.target.value; drawMeeting(); });
+}
+function drawMeeting() {
+  for (const s of ["A", "B"]) { $(`#m${s}-p-o`).textContent = MB[s].p.toFixed(2); $(`#m${s}-lam-o`).textContent = MB[s].lam.toFixed(1); }
+  const A = { u: MB.A.u, p: MB.A.p, lam: MB.A.lam }, B = { u: MB.B.u, p: MB.B.p, lam: MB.B.lam };
+  const yA = MB.A.bond ? -1 : 0, yB = MB.B.bond ? -1 : 0;
+  const rA = BM.resv(A, yA, 0), rB = BM.resv(B, yB, 0);
+  const s = BM.bargain(A, yA, 0, B, yB, 0);
+  let aBuys = 0, z = 0, rA1 = rA, rB1 = rB, gain = 0;
+  if (s) { aBuys = s.buyer === 0 ? s.d : -s.d; z = s.buyer === 0 ? s.z : -s.z; gain = s.gain; rA1 = BM.resv(A, yA + aBuys, -z); rB1 = BM.resv(B, yB - aBuys, z); }
+  const who = !s ? "No trade" : aBuys > 0 ? "A buys from B" : "B buys from A";
+  $("#m-stats").innerHTML = [
+    ["Reservation prices before", `${fmt(rA, 2)} · ${fmt(rB, 2)}`],
+    [who, s ? Math.abs(aBuys).toFixed(2) + " contracts" : "–"],
+    ["Price per contract", s ? fmt(s.price, 3) : "–"],
+    ["Gain to each side", s ? fmt(gain, 3) : "–"],
+  ].map(([l, v]) => `<div class="stat"><div class="l">${l}</div><div class="v">${v}</div></div>`).join("");
+  // number line: two rows, before and after
+  const node = $("#m-chart"); node.innerHTML = "";
+  const W = Math.max(280, node.clientWidth || 600), H = 156, ml = 64, mr = 16;
+  const lo = 0, hi = 1;
+  const X = (v) => ml + ((Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * (W - ml - mr);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Reservation prices before and after the trade" }, node);
+  const rows = [["Before", 52, rA, rB], ["After", 102, rA1, rB1]];
+  for (let k = 0; k <= 5; k++) { const v = lo + ((hi - lo) * k) / 5; txt(svg, X(v), H - 6, v.toFixed(2), { "text-anchor": "middle" }); el("line", { x1: X(v), x2: X(v), y1: 24, y2: H - 22, stroke: "var(--rule)" }, svg); }
+  if (s) { el("line", { x1: X(s.price), x2: X(s.price), y1: 18, y2: H - 22, stroke: "var(--bench)", "stroke-width": 1.5, "stroke-dasharray": "5 4" }, svg); txt(svg, X(s.price), 12, "agreed price " + s.price.toFixed(3), { fill: "var(--fg2)", "text-anchor": "middle" }); }
+  for (const [lab, y, a, b] of rows) {
+    txt(svg, 0, y + 4, lab, { fill: "var(--fg2)" });
+    el("line", { x1: X(Math.min(a, b)), x2: X(Math.max(a, b)), y1: y, y2: y, stroke: "var(--axis)", "stroke-width": 2 }, svg);
+    const same = Math.abs(X(a) - X(b)) < 70; // labels would collide: put B's below
+    for (const [v, c, name, dy] of [[a, "var(--s1)", "A", same ? -12 : -12], [b, "var(--s2)", "B", same ? 22 : -12]]) {
+      el("circle", { cx: X(v), cy: y, r: 6, fill: c, stroke: "var(--surface)", "stroke-width": 2 }, svg);
+      txt(svg, X(v), y + dy, `${name} ${v.toFixed(3)}`, { "text-anchor": "middle", fill: "var(--fg)", "font-size": 11 });
+    }
+  }
+  legend("#m-legend", [["Bettor A", "var(--s1)", "dot"], ["Bettor B", "var(--s2)", "dot"], ["Agreed price", "var(--bench)", "dash"]]);
+  const ql = BM.UTILS[A.u].ql && BM.UTILS[B.u].ql;
+  $("#m-cap").textContent = !s
+    ? "The two reservation prices are equal (or a capped bettor cannot move further), so there is nothing to gain from trading."
+    : `Before the meeting A values a contract at ${rA.toFixed(3)} and B at ${rB.toFixed(3)}. ${aBuys > 0 ? "A buys" : "B buys"} ${Math.abs(aBuys).toFixed(2)} contracts at ${s.price.toFixed(3)} each, and each side gains ${gain.toFixed(3)} in cash terms. ` +
+      (Math.abs(rA1 - rB1) < 0.002 ? `After the trade both reservation prices are ${rA1.toFixed(3)}: the pair has used up its gains from trade. The price is not exactly ${rA1.toFixed(3)} because it pays for the whole block of contracts, not just the last one.` : `After the trade the reservation prices are ${rA1.toFixed(3)} and ${rB1.toFixed(3)}; they do not meet because a cap, collateral or prospect theory's no-bet band stops the trade first.`) +
+      (ql ? "" : " With these utilities the payment changes how much each side wants to bet, so the size and price are solved together.");
+}
+
+// ---------- 05: the market ----------
+const K = { shock: "newsUp", share: 0.1, mix: "meanvar", spread: 0.5, hedgers: 0.3, N: 90, seed: 7 };
+const K_CTL = [
+  { k: "shock", label: "Shock", type: "select", opts: Object.entries(BM.SHOCKS).map(([k, v]) => [k, v.label]) },
+  { k: "share", label: "Share of bettors hit", type: "select", opts: [[0.1, "10%"], [0.5, "50%"], [0.9, "90%"]], show: () => BM.SHOCKS[K.shock].kind === "risk" },
+  { k: "spread", label: "How differently bettors read the news", type: "range", min: 0, max: 1, step: 0.05, d: 2, show: () => BM.SHOCKS[K.shock].kind === "news" },
+  { k: "mix", label: "Utility", type: "select", opts: Object.entries(BM.MIXES).map(([k, v]) => [k, v.label]) },
+  { k: "hedgers", label: "Share holding the bond", type: "range", min: 0, max: 0.6, step: 0.05, d: 2 },
+  { k: "N", label: "Bettors", type: "select", opts: [[30, "30"], [60, "60"], [90, "90"], [120, "120"]] },
+  { k: "seed", label: "Seed (profiles and matchings)", type: "number" },
+];
+function marketControls() {
+  $("#k-controls").innerHTML = K_CTL.map((c) => {
+    const id = "k-" + c.k;
+    if (c.type === "select") return `<div class="ctl" id="${id}-w"><label for="${id}">${c.label}</label><select id="${id}">${c.opts.map(([v, n]) => `<option value="${v}"${String(v) === String(K[c.k]) ? " selected" : ""}>${n}</option>`).join("")}</select></div>`;
+    if (c.type === "number") return `<div class="ctl" id="${id}-w"><label for="${id}">${c.label}</label><input id="${id}" type="number" min="1" step="1" value="${K[c.k]}"></div>`;
+    return `<div class="ctl" id="${id}-w"><label for="${id}">${c.label} <output id="${id}-o">${(+K[c.k]).toFixed(c.d)}</output></label><input id="${id}" type="range" min="${c.min}" max="${c.max}" step="${c.step}" value="${K[c.k]}"></div>`;
+  }).join("");
+  for (const c of K_CTL) {
+    const inp = $("#k-" + c.k);
+    inp.addEventListener("input", () => {
+      K[c.k] = c.k === "shock" || c.k === "mix" ? inp.value : +inp.value;
+      if (c.type === "range") $(`#k-${c.k}-o`).textContent = (+inp.value).toFixed(c.d);
+      if (c.type === "range") { clearTimeout(inp._t); inp._t = setTimeout(runMarket, 120); } else runMarket();
+    });
+  }
+}
+const GCOL = ["var(--s1)", "var(--s3)", "var(--s2)"];
+let MK = null, RUN = null, ORDER = null, round = 1, timer = null;
+function runMarket() {
+  for (const c of K_CTL) { const w = $(`#k-${c.k}-w`); if (w) w.hidden = c.show ? !c.show() : false; }
+  stopPlay();
+  MK = BM.buildMarket({ shock: K.shock, share: K.share, mix: K.mix, spread: K.spread, hedgers: K.hedgers, N: K.N, seed: Math.max(1, Math.round(K.seed) || 1) });
+  RUN = BM.run(MK, 40);
+  const idx = MK.post.map((b, i) => i);
+  ORDER = idx.sort((a, b) => MK.post[a].grp - MK.post[b].grp || MK.post[a].p - MK.post[b].p);
+  const H = RUN.hist;
+  const traded = H.filter((h) => h.vwap != null);
+  const last = traded.length ? traded[traded.length - 1] : null;
+  $("#k-stats").innerHTML = [
+    ["Price before the shock", fmt(MK.q0)],
+    ["New equilibrium \\(q^*\\)", fmt(MK.q1)],
+    ["Last traded price", last ? `${fmt(last.vwap)} <small style="font:400 .75rem var(--f-body);color:var(--muted)">round ${last.t}</small>` : "no trades"],
+    ["Rounds to 99% of the gain", !traded.length ? "no gain to capture" : RUN.t99 == null ? "> 40" : String(RUN.t99)],
+  ].map(([l, v]) => `<div class="stat"><div class="l">${l}</div><div class="v">${v}</div></div>`).join("");
+  tex($("#k-stats"));
+  drawMarketCharts();
+  $("#c-t").max = 40; round = 1; $("#c-t").value = 1; drawCircle();
+  writeCaption();
+}
+function drawMarketCharts() {
+  const H = RUN.hist;
+  const smooth = MK.post.map((b) => b.u !== "neutral" && b.u !== "prospect");
+  const c01 = (v) => Math.max(0, Math.min(1, v));
+  const band = H.map((h) => { const r = h.r.filter((v, i) => smooth[i] && isFinite(v)); return [h.t, r.length ? c01(Math.max(...r)) : null, r.length ? c01(Math.min(...r)) : null]; });
+  legend("#k-plegend", [["Average traded price", "var(--s1)"], ["Range of reservation prices", "var(--s1)", "band"], ["Equilibrium \\(q^*\\)", "var(--bench)", "dash"], ["Price before the shock", "var(--muted)", "dash"]]);
+  tex($("#k-plegend"));
+  lineChart("#k-price", {
+    series: [{ name: "Traded price", color: "var(--s1)", pts: H.map((h) => [h.t, h.vwap]), dots: true }],
+    bands: [{ color: "var(--s1)", pts: band }],
+    hlines: [{ y: MK.q1, label: "equilibrium " + MK.q1.toFixed(3) }, { y: MK.q0, color: "var(--muted)", dash: "2 4", label: "before " + MK.q0.toFixed(3) }],
+    x: [0, 40], y: [0, 1], yticks: 5, xticks: 4, xlabel: "round", ylabel: "price", tipX: (t) => "round " + t, height: 240,
+    tipExtra: (k) => `<div class="row"><span>Trades</span><b>${H[k].trades}</b></div><div class="row"><span>Reservation prices</span><b>${fmt(band[k][2], 3)}–${fmt(band[k][1], 3)}</b></div>`,
+    aria: "Average traded price per round against the equilibrium",
+  });
+  lineChart("#k-gain", {
+    series: [{ name: "Gain captured", color: "var(--s3)", pts: H.map((h) => [h.t, Math.max(0, h.F * 100)]) }],
+    hlines: [], x: [0, 40], y: [0, 100], yticks: 5, xticks: 4, xlabel: "round", ylabel: "% of possible gain",
+    yfmt: (v) => v.toFixed(0) + "%", vfmt: (v) => fmt(v, 1) + "%", tipX: (t) => "round " + t, height: 240, aria: "Share of the possible gain captured per round",
+  });
+}
+function writeCaption() {
+  const H = RUN.hist, sh = BM.SHOCKS[K.shock];
+  const traded = H.filter((h) => h.vwap != null), last = traded[traded.length - 1];
+  const total = H.reduce((s, h) => s + h.trades, 0);
+  if (!total) {
+    $("#k-cap").textContent = sh.kind === "news" && K.spread === 0 && K.mix === "cara"
+      ? `No pair ever traded. Every bettor's belief moved by the same amount in log-odds, and with CARA that moves every reservation price, and the equilibrium, from ${MK.q0.toFixed(3)} to ${MK.q1.toFixed(3)} together. The price changed and nobody needed to trade.`
+      : `No pair found a gain from trading, so the market stayed at its starting positions.`;
+    return;
+  }
+  const g = Math.abs(last.vwap - MK.q1);
+  $("#k-cap").textContent = `Before the shock the market sat at ${MK.q0.toFixed(3)} and nobody wanted to trade. After it, the new equilibrium is ${MK.q1.toFixed(3)}. In round 1, ${H[1].trades} of ${Math.floor(MK.N / 2)} pairs traded, at an average price of ${fmt(H[1].vwap)}. ` +
+    (RUN.t99 != null ? `By round ${RUN.t99} the market had captured 99% of the possible gain. ` : `After 40 rounds it had captured ${(H[40].F * 100).toFixed(1)}% of the possible gain. `) +
+    `The last trades, in round ${last.t}, were at ${last.vwap.toFixed(3)}, ${g < 0.002 ? "the equilibrium price" : g.toFixed(3) + " from the equilibrium price"}.` +
+    (K.mix === "six" || K.mix === "crra" ? " With Kelly-type or prospect-theory bettors, cash payments change how much people want to bet, so where the market lands depends a little on who met whom." : "") +
+    (RUN.beat != null && RUN.beat > 1.001 ? ` Pairwise trades here gained ${((RUN.beat - 1) * 100).toFixed(RUN.beat < 1.1 ? 1 : 0)}% more than the one-price equilibrium would, so the gain chart measures against the market's own final gain.` : "");
+  const R = $("#ans-results");
+  if (R && !R.dataset.done) {
+    R.dataset.done = "1";
+    R.innerHTML = [
+      `<b>It reaches the competitive equilibrium.</b> At the defaults (90 mean–variance bettors, news that raises the default belief), the price goes from ${MK.q0.toFixed(3)} to the new equilibrium ${MK.q1.toFixed(3)} and the market captures 99% of the possible gain in ${RUN.t99} rounds. Over 12 seeds the last traded price is within 0.001 of \\(q^*\\) for mean–variance and CARA bettors. For the mix of six utilities the median gap is 0.003 (largest 0.011), and reaching 99% of the gain takes far longer, a median of 37 rounds.`,
+      `<b>Each meeting does the work of a small exchange.</b> A pair's trade sets both reservation prices equal, so every round pulls the whole range of reservation prices together. It is the same mechanism as the bond model: trading only stops when everyone values the contract the same.`,
+      `<b>Volume comes from disagreement about the news, not the news itself.</b> If every CARA bettor reads the news the same way, the equilibrium moves and nobody trades. Set "How differently bettors read the news" to 0 and the utility to CARA to see it.`,
+      `<b>Hedgers trade even when everyone agrees.</b> Bondholders buy contracts as insurance, so with a common belief the market still trades, the same way bond investors trade on risk aversion alone.`,
+    ].map((s) => `<li>${s}</li>`).join("");
+    tex(R);
+  }
+}
+function drawCircle() {
+  $("#c-t-o").textContent = round;
+  const node = $("#c-circle"); node.innerHTML = "";
+  const N = MK.N, W = Math.min(560, Math.max(300, node.clientWidth || 560)), c = W / 2, rad = c - 56;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${W}`, role: "img", "aria-label": `Meetings in round ${round}` }, node);
+  // positions with a gap between groups
+  const slots = N + 3 * 2, pos = new Array(N);
+  let s = 0, prev = -1;
+  ORDER.forEach((i) => { const g = MK.post[i].grp; if (g !== prev) { if (prev !== -1) s += 2; prev = g; } const a = (s / slots) * 2 * Math.PI - Math.PI / 2; pos[i] = [c + rad * Math.cos(a), c + rad * Math.sin(a), a]; s++; });
+  BM.GROUPS.forEach((G, g) => {
+    const ids = ORDER.filter((i) => MK.post[i].grp === g); if (!ids.length) return;
+    const a = (pos[ids[0]][2] + pos[ids[ids.length - 1]][2]) / 2;
+    txt(svg, c + (rad + 34) * Math.cos(a), c + (rad + 34) * Math.sin(a) + 4, G.name, { "text-anchor": "middle", fill: "var(--fg2)", "font-size": 12, "font-weight": 600, "paint-order": "stroke", stroke: "var(--surface)", "stroke-width": 4 });
+  });
+  const h = RUN.hist[round];
+  const maxD = Math.max(1e-6, ...RUN.hist.slice(1).flatMap((x) => x.meets.map((mm) => mm.d)));
+  for (const mm of h.meets) {
+    const [x1, y1] = pos[mm.i], [x2, y2] = pos[mm.j];
+    const d = `M${x1.toFixed(1)},${y1.toFixed(1)} Q${c},${c} ${x2.toFixed(1)},${y2.toFixed(1)}`;
+    if (mm.d > 1e-4) el("path", { d, fill: "none", stroke: "var(--accent)", "stroke-width": (0.8 + 4 * Math.sqrt(mm.d / maxD)).toFixed(2), opacity: 0.75, "stroke-linecap": "round" }, svg);
+    else el("path", { d, fill: "none", stroke: "var(--axis)", "stroke-width": 1, "stroke-dasharray": "3 4" }, svg);
+  }
+  const posY = h.y;
+  for (let i = 0; i < N; i++) {
+    const b = MK.post[i], [x, y] = pos[i], col = GCOL[b.grp];
+    if (b.hit) el("circle", { cx: x, cy: y, r: 9, fill: "none", stroke: "var(--s4)", "stroke-width": 2 }, svg);
+    if (b.hedger) el("rect", { x: x - 5, y: y - 5, width: 10, height: 10, rx: 1.5, fill: col, stroke: "var(--surface)", "stroke-width": 1.5 }, svg);
+    else el("circle", { cx: x, cy: y, r: 5.5, fill: col, stroke: "var(--surface)", "stroke-width": 1.5 }, svg);
+    const hitc = el("circle", { cx: x, cy: y, r: 12, fill: "transparent" }, svg);
+    hitc.addEventListener("pointermove", (ev) => {
+      const pre = MK.pre[i], mt = h.meets.find((q) => q.i === i || q.j === i);
+      let met = "";
+      if (mt) { const other = mt.i === i ? mt.j : mt.i; met = mt.d > 1e-4 ? `${mt.i === i ? "Bought" : "Sold"} ${mt.d.toFixed(2)} from #${other} at ${mt.price.toFixed(3)}` : `Met #${other}, no trade`; }
+      showTip(`<div class="hd">Bettor #${i} · ${BM.GROUPS[b.grp].name}</div>
+        <div class="row"><span>Utility</span><b>${BM.UTILS[b.u].short}</b></div>
+        <div class="row"><span>Belief</span><b>${pre.p.toFixed(3)}${Math.abs(pre.p - b.p) > 1e-9 ? " → " + b.p.toFixed(3) : ""}</b></div>
+        <div class="row"><span>Risk aversion</span><b>${pre.lam.toFixed(2)}${b.hit ? " → " + b.lam.toFixed(2) : ""}</b></div>
+        <div class="row"><span>Holds the bond</span><b>${b.hedger ? "yes" : "no"}</b></div>
+        <div class="row"><span>Position after round</span><b>${(posY[i] >= 0 ? "+" : "") + posY[i].toFixed(2)}</b></div>
+        <div class="row"><span>Reservation price</span><b>${h.r[i].toFixed(3)}</b></div>
+        ${met ? `<div style="margin-top:4px;color:var(--fg2)">${met}</div>` : ""}`, ev);
+    });
+    hitc.addEventListener("pointerleave", hideTip);
+  }
+  const vol = h.meets.reduce((a, q) => a + q.d, 0);
+  el("circle", { cx: c, cy: c + 8, r: 62, fill: "var(--surface)", opacity: 0.88 }, svg);
+  txt(svg, c, c - 6, `Round ${round}`, { "text-anchor": "middle", fill: "var(--fg)", "font-size": 15, "font-weight": 600, "font-family": "var(--f-display)" });
+  txt(svg, c, c + 14, `${h.trades} trades · ${vol.toFixed(1)} contracts`, { "text-anchor": "middle", fill: "var(--fg2)", "font-size": 12 });
+  if (h.vwap != null) txt(svg, c, c + 31, `average price ${h.vwap.toFixed(3)}`, { "text-anchor": "middle", fill: "var(--fg2)", "font-size": 12 });
+  legend("#c-legend", BM.GROUPS.map((G, g) => [G.name, GCOL[g], "dot"]).concat([["Holds the bond", "var(--fg2)", "sq"], ["Trade", "var(--accent)"]]));
+  $("#c-title").textContent = `Who traded in round ${round}`;
+}
+function stopPlay() { if (timer) { clearInterval(timer); timer = null; } $("#c-play").textContent = "Play"; }
+$("#c-play").addEventListener("click", () => {
+  if (timer) { stopPlay(); return; }
+  if (round >= 40) round = 0;
+  $("#c-play").textContent = "Pause";
+  timer = setInterval(() => { round++; $("#c-t").value = round; drawCircle(); if (round >= 40) stopPlay(); }, 450);
+});
+$("#c-t").addEventListener("input", (e) => { stopPlay(); round = +e.target.value; drawCircle(); });
+
+// ---------- boot ----------
+meetingControls(); marketControls();
+function drawAll() { drawDemand(); drawMeeting(); drawMarketCharts(); drawCircle(); }
+drawDemand(); drawMeeting(); runMarket();
+let rw = innerWidth; addEventListener("resize", () => { if (Math.abs(innerWidth - rw) < 20) return; rw = innerWidth; clearTimeout(drawAll._t); drawAll._t = setTimeout(drawAll, 150); });
+})();
+</script>
+</body>
+</html>
